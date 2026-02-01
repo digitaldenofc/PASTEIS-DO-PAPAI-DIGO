@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Digital - Pastéis do Papai Digo</title>
+    <style>
+        :root {
+            --primary-red: #00e5ff; /* Vermelho Fast-Food */
+            --primary-yellow: #f200ff; /* Amarelo Atenção */
+            --primary-green: #0db11b; /* Verde Qualidade */
+            --text-black: #212121;
+            --text-gray: #666;
+            --bg-light: #ffe100;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Verdana', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-black);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 100px; /* Espaço para o botão flutuante */
+        }
+
+        header {
+            background-color: var(--primary-red);
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border-bottom: 5px solid var(--primary-yellow);
+            position: relative;
+        }
+
+        h1 { 
+            margin: 0; 
+            font-size: 38px; 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            color: black;
+        }
+        
+        .header-subtitle {
+            margin: 5px 0 0;
+            font-size: 16px;
+            font-style: italic;
+            font-weight: 500;
+            color: var(--primary-yellow);
+        }
+        
+        /* Navegação por Abas */
+        .tabs-container {
+            background-color: white;
+            padding: 10px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            border-bottom: 1px solid #eee;
+        }
+        .tabs-wrapper {
+            display: flex;
+            gap: 10px;
+            padding: 0 15px 5px 15px;
+        }
+        .tab-btn {
+            background-color: #fff;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            color: #555;
+            transition: all 0.3s;
+            flex-shrink: 0;
+            text-transform: uppercase;
+        }
+        .tab-btn.active {
+            background-color: var(--primary-red);
+            color: var(--primary-yellow);
+            border-color: var(--primary-red);
+            transform: scale(1.05);
+            box-shadow: 0 2px 5px rgba(211, 47, 47, 0.4);
+        }
+        
+        /* Conteúdo das Abas */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2.categoria {
+            background-color: var(--primary-yellow);
+            color: var(--primary-red);
+            padding: 12px 20px;
+            margin: 25px 0 15px 0;
+            border-left: 8px solid var(--primary-red);
+            font-size: 22px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h2.categoria::before {
+            content: '♥';
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+        
+        .item {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #f0f0f0;
+            transition: transform 0.2s;
+        }
+        .item:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-yellow);
+        }
+
+        .item-info h3 {
+            margin: 0 0 5px 0;
+            color: var(--primary-red);
+            font-size: 19px;
+            font-weight: 800;
+        }
+        .item-info p {
+            margin: 0 0 12px 0;
+            color: var(--text-gray);
+            font-size: 14px;
+            font-style: italic;
+        }
+        
+        .botoes-precos {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-add {
+            background-color: var(--primary-red);
+            color: black;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            flex-grow: 1;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            font-size: 14px;
+            box-shadow: 0 2px 0 #b71c1c;
+        }
+        .btn-add:hover { 
+            background-color: #b71c1c; 
+            transform: translateY(1px);
+        }
+        .btn-add:active { 
+            background-color: #8e0000; 
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+        
+        /* Preço em destaque dentro do botão */
+        .btn-add span.price {
+            color: black;
+            font-size: 1.1em;
+            margin-left: 5px;
+        }
+        
+        /* Carrinho Flutuante */
+        .cart-float {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #00b7ff;
+            color: black;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 900;
+            border: 3px solid black;
+            text-transform: uppercase;
+            transition: transform 0.2s;
+        }
+        .cart-float:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Modal do Carrinho */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(2px);
+        }
+        .modal-cart {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+        .cart-header h2 {
+            margin: 0;
+            color: var(--primary-red);
+            text-transform: uppercase;
+            font-size: 22px;
+        }
+        .cart-items {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        .cart-total {
+            font-size: 20px;
+            font-weight: 900;
+            text-align: right;
+            margin-bottom: 20px;
+            color: var(--text-black);
+            background-color: #fff9c4;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .btn-whatsapp {
+            background-color: #25d366;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 0 #128c7e;
+            transition: transform 0.2s;
+        }
+        .btn-whatsapp:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #128c7e;
+        }
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.2s;
+        }
+        .btn-close:hover { color: var(--primary-red); }
+        .remove-item {
+            color: var(--primary-red);
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 22px;
+            transition: transform 0.2s;
+        }
+        .remove-item:hover { transform: scale(1.2); }
+        
+        /* Estilos do Formulário de Entrega */
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .order-type {
+            margin: 15px 0;
+            display: flex;
+            gap: 20px;
+            font-weight: bold;
+            font-size: 16px;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .order-type label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+             cursor: pointer;
+         }
+         
+         /* Toast Notification */
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: var(--primary-red);
+            color: rgb(237, 0, 205);
+            text-align: center;
+            border-radius: 50px;
+            padding: 15px 25px;
+            position: fixed;
+            z-index: 3000;
+            left: 50%;
+            bottom: 80px;
+            transform: translateX(-50%);
+            font-size: 16px;
+            font-weight: 900;
+            text-transform: uppercase;
+            border: 3px solid rgb(255, 0, 170);
+            box-shadow: 0 4px 15px rgba(255, 0, 200, 0.3);
+            opacity: 0;
+            transition: opacity 0.5s, bottom 0.5s;
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 100px;
+        }
+
+        /* Modal de Sucesso */
+        .modal-success {
+            background: rgb(0, 204, 255);
+            width: 85%;
+            max-width: 400px;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 4px solid #ff0077;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            animation: popIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .success-message {
+            font-size: 20px;
+            font-weight: 900;
+            color: #ff00ea;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            white-space: pre-line;
+            text-transform: uppercase;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.1);
+        }
+        .btn-success-close {
+            background-color: #ff00cc;
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 0 #b3008f;
+            transition: transform 0.1s;
+            width: 100%;
+        }
+        .btn-success-close:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #b3008f;
+        }
+
+        /* Seletor de Quantidade (Substitui o botão de adicionar) */
+        .qty-selector {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: white;
+            border: 2px solid var(--primary-red);
+            border-radius: 8px;
+            flex-grow: 1;
+            height: 44px; /* Mesma altura aproximada do btn-add */
+            box-shadow: 0 2px 0 #b71c1c;
+            overflow: hidden;
+            animation: fadeIn 0.2s;
+        }
+        
+        .qty-btn {
+            background-color: var(--primary-red);
+            border: none;
+            color: black;
+            font-size: 18px;
+            font-weight: 900;
+            width: 40px;
+            height: 100%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+        
+        .qty-btn:hover {
+            background-color: #d32f2f;
+            color: white;
+        }
+        
+        .qty-display {
+            font-weight: 900;
+            font-size: 18px;
+            color: black;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .btn-add.hidden {
+            display: none;
+        }
+    </style>
+ </head>
+<body>
+
+<header>
+    <h1>Pastéis do Papai Digo <span style="color:var(--primary-yellow)"></span></h1>
+    <p class="header-subtitle">O sabor que você ama, do nosso papai para você!</p>
+</header>
+
+<!-- Navegação de Abas -->
+<div class="tabs-container">
+    <div class="tabs-wrapper">
+        <button class="tab-btn active" onclick="openTab(event, 'entradas')">Entradas</button>
+        <button class="tab-btn" onclick="openTab(event, 'salame')">Salame</button>
+        <button class="tab-btn" onclick="openTab(event, 'carne')">Carne</button>
+        <button class="tab-btn" onclick="openTab(event, 'frango')">Frango</button>
+        <button class="tab-btn" onclick="openTab(event, 'calabresa')">Calabresa</button>
+        <button class="tab-btn" onclick="openTab(event, 'palmito')">Palmito</button>
+        <button class="tab-btn" onclick="openTab(event, 'especiais')">Queijo</button>
+        <button class="tab-btn" onclick="openTab(event, 'cupim')">Cupim</button>
+        <button class="tab-btn" onclick="openTab(event, 'costela')">Costela</button>
+        <button class="tab-btn" onclick="openTab(event, 'pernil')">Pernil</button>
+        <button class="tab-btn" onclick="openTab(event, 'atum')">Atum</button>
+        <button class="tab-btn" onclick="openTab(event, 'carne-seca')">Carne Seca</button>
+        <button class="tab-btn" onclick="openTab(event, 'doces-classicos')">Doces Clássicos</button>
+        <button class="tab-btn" onclick="openTab(event, 'doces-especiais')">Doces Especiais</button>
+        <button class="tab-btn" onclick="openTab(event, 'monte-seu')">Monte o Seu</button>
+        <button class="tab-btn" onclick="openTab(event, 'bebidas')">Bebidas</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Porções e Entradas -->
+    <div id="entradas" class="tab-content active">
+        <h2 class="categoria">Porções e Entradas</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Para começar com o pé direito!</p>
+        
+        <div class="item">
+            <div class="item-info">
+                <h3>Batata Frita <span style="color:var(--primary-yellow); font-size:0.8em;">★</span></h3>
+                <p>Dourada, sequinha e crocante! (Média de 250/260g)</p>
+            </div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Batata Frita', 15.50)" data-name="Batata Frita">PEDIR <span class="price">R$ 15,50</span></button>
+            </div>
+        </div>
+        
+        <div class="item">
+            <div class="item-info">
+                <h3>Batata Frita com Cheddar</h3>
+                <p>Coberta com nosso cheddar cremoso especial. (Média de 250/260g)</p>
+            </div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Batata Frita c/ Cheddar', 17.50)" data-name="Batata Frita c/ Cheddar">PEDIR <span class="price">R$ 17,50</span></button>
+            </div>
+        </div>
+        
+        <div class="item">
+            <div class="item-info">
+                <h3>Batata Frita com Bacon</h3>
+                <p>Com bacon crocante e saboroso. (Média de 250/260g)</p>
+            </div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Batata Frita c/ Bacon', 19.50)" data-name="Batata Frita c/ Bacon">PEDIR <span class="price">R$ 19,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info">
+                <h3>Batata Frita com Bacon e Cheddar</h3>
+                <p>A combinação perfeita: Bacon crocante + Cheddar cremoso! (Média de 250/260g)</p>
+            </div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Batata Frita c/ Bacon e Cheddar', 21.50)" data-name="Batata Frita c/ Bacon e Cheddar">PEDIR <span class="price">R$ 21,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info">
+                <h3>Tirinhas de Pastel</h3>
+                <p>Massa fresquinha e crocante para petiscar. (Média de 100/120g)</p>
+            </div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Tirinhas de Pastel', 8.00)" data-name="Tirinhas de Pastel">PEDIR <span class="price">R$ 8,00</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pastéis de Salame -->
+    <div id="salame" class="tab-content">
+        <h2 class="categoria">Pastéis de Salame</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">O sabor intenso do salame em cada mordida!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Salame com Queijo</h3><p>Clássico e irresistível.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Salame c/ Queijo (M)', 26.00)" data-name="Salame c/ Queijo (M)">MÉDIO <span class="price">R$ 26,00</span></button>
+                <button class="btn-add" onclick="addItem('Salame c/ Queijo (G)', 35.00)" data-name="Salame c/ Queijo (G)">GRANDE <span class="price">R$ 35,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Salame com Cheddar</h3><p>Cremosidade extra para você.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Salame c/ Cheddar (M)', 26.50)" data-name="Salame c/ Cheddar (M)">MÉDIO <span class="price">R$ 26,50</span></button>
+                <button class="btn-add" onclick="addItem('Salame c/ Cheddar (G)', 35.50)" data-name="Salame c/ Cheddar (G)">GRANDE <span class="price">R$ 35,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Salame com Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;"></span></h3><p>O verdadeiro Catupiry faz a diferença.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Salame c/ Catupiry (M)', 27.50)" data-name="Salame c/ Catupiry (M)">MÉDIO <span class="price">R$ 27,50</span></button>
+                <button class="btn-add" onclick="addItem('Salame c/ Catupiry (G)', 36.50)" data-name="Salame c/ Catupiry (G)">GRANDE <span class="price">R$ 36,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Salame, Bacon e Queijo</h3><p>Uma explosão de sabor!</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Salame, Bacon e Queijo (M)', 26.50)" data-name="Salame, Bacon e Queijo (M)">MÉDIO <span class="price">R$ 26,50</span></button>
+                <button class="btn-add" onclick="addItem('Salame, Bacon e Queijo (G)', 37.50)" data-name="Salame, Bacon e Queijo (G)">GRANDE <span class="price">R$ 37,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Salame, Bacon e Cheddar</h3><p>Para quem ama sabor forte.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Salame, Bacon e Cheddar (M)', 27.00)" data-name="Salame, Bacon e Cheddar (M)">MÉDIO <span class="price">R$ 27,00</span></button>
+                <button class="btn-add" onclick="addItem('Salame, Bacon e Cheddar (G)', 38.00)" data-name="Salame, Bacon e Cheddar (G)">GRANDE <span class="price">R$ 38,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Salame, Bacon e Catupiry Original</h3><p>Combinação perfeita e cremosa.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Salame, Bacon e Catupiry (M)', 28.00)" data-name="Salame, Bacon e Catupiry (M)">MÉDIO <span class="price">R$ 28,00</span></button>
+                <button class="btn-add" onclick="addItem('Salame, Bacon e Catupiry (G)', 39.00)" data-name="Salame, Bacon e Catupiry (G)">GRANDE <span class="price">R$ 39,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Salame, Azeitona e Queijo</h3><p>Toque especial de azeitona.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Salame, Azeitona e Queijo (M)', 27.50)" data-name="Salame, Azeitona e Queijo (M)">MÉDIO <span class="price">R$ 27,50</span></button>
+                <button class="btn-add" onclick="addItem('Salame, Azeitona e Queijo (G)', 37.00)" data-name="Salame, Azeitona e Queijo (G)">GRANDE <span class="price">R$ 37,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Salame, Azeitona e Cheddar</h3><p>Sabor marcante.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Salame, Azeitona e Cheddar (M)', 28.00)" data-name="Salame, Azeitona e Cheddar (M)">MÉDIO <span class="price">R$ 28,00</span></button>
+                <button class="btn-add" onclick="addItem('Salame, Azeitona e Cheddar (G)', 37.50)" data-name="Salame, Azeitona e Cheddar (G)">GRANDE <span class="price">R$ 37.50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Salame, Azeitona e Catupiry Original</h3><p>Qualidade que você sente.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Salame, Azeitona e Catupiry (M)', 29.00)" data-name="Salame, Azeitona e Catupiry (M)">MÉDIO <span class="price">R$ 29,00</span></button>
+                <button class="btn-add" onclick="addItem('Salame, Azeitona e Catupiry (G)', 38.50)" data-name="Salame, Azeitona e Catupiry (G)">GRANDE <span class="price">R$ 38,50</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pastéis de Carne -->
+    <div id="carne" class="tab-content">
+        <h2 class="categoria">Pastéis de Carne</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Carne moída fresquinha e temperada na medida certa!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne</h3><p>O tradicional que todo mundo ama.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne (M)', 19.00)" data-name="Carne (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne (G)', 27.50)" data-name="Carne (G)">GRANDE <span class="price">R$ 27,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne com Bacon</h3><p>Carne suculenta com bacon crocante.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne c/ Bacon (M)', 19.50)" data-name="Carne c/ Bacon (M)">MÉDIO <span class="price">R$ 19,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne c/ Bacon (G)', 28.50)" data-name="Carne c/ Bacon (G)">GRANDE <span class="price">R$ 28,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne com Azeitona ou Milho</h3><p>Escolha seu toque especial.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne c/ Azeit/Milho (M)', 19.00)" data-name="Carne c/ Azeit/Milho (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne c/ Azeit/Milho (G)', 28.00)" data-name="Carne c/ Azeit/Milho (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne com Creme de Palmito</h3><p>Cremosidade inigualável.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne c/ Cr. Palmito (M)', 19.50)" data-name="Carne c/ Cr. Palmito (M)">MÉDIO <span class="price">R$ 19,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne c/ Cr. Palmito (G)', 29.50)" data-name="Carne c/ Cr. Palmito (G)">GRANDE <span class="price">R$ 29,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne com Queijo</h3><p>Combinação perfeita de carne e queijo derretido.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne c/ Queijo (M)', 20.50)" data-name="Carne c/ Queijo (M)">MÉDIO <span class="price">R$ 20,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne c/ Queijo (G)', 29.50)" data-name="Carne c/ Queijo (G)">GRANDE <span class="price">R$ 29,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne com Cheddar</h3><p>Para os amantes de cheddar.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne c/ Cheddar (M)', 21.00)" data-name="Carne c/ Cheddar (M)">MÉDIO <span class="price">R$ 21,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne c/ Cheddar (G)', 30.50)" data-name="Carne c/ Cheddar (G)">GRANDE <span class="price">R$ 30,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne com Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;">  </span></h3><p>Sabor autêntico.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne c/ Catupiry (M)', 22.00)" data-name="Carne c/ Catupiry (M)">MÉDIO <span class="price">R$ 22,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne c/ Catupiry (G)', 31.50)" data-name="Carne c/ Catupiry (G)">GRANDE <span class="price">R$ 31,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne, Bacon e Queijo</h3><p>Completo e delicioso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne, Bacon e Queijo (M)', 21.50)" data-name="Carne, Bacon e Queijo (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Bacon e Queijo (G)', 31.50)" data-name="Carne, Bacon e Queijo (G)">GRANDE <span class="price">R$ 31,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne, Bacon e Cheddar</h3><p>Intenso e saboroso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne, Bacon e Cheddar (M)', 22.00)" data-name="Carne, Bacon e Cheddar (M)">MÉDIO <span class="price">R$ 22,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Bacon e Cheddar (G)', 32.00)" data-name="Carne, Bacon e Cheddar (G)">GRANDE <span class="price">R$ 32,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne, Bacon e Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;">  </span></h3><p>Uma obra prima do sabor.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne, Bacon e Catupiry (M)', 23.00)" data-name="Carne, Bacon e Catupiry (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Bacon e Catupiry (G)', 33.50)" data-name="Carne, Bacon e Catupiry (G)">GRANDE <span class="price">R$ 33,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne, Azeitona e Queijo</h3><p>Salgadinho e queijudo.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne, Azeitona e Queijo (M)', 21.00)" data-name="Carne, Azeitona e Queijo (M)">MÉDIO <span class="price">R$ 21,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Azeitona e Queijo (G)', 31.00)" data-name="Carne, Azeitona e Queijo (G)">GRANDE <span class="price">R$ 31,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne, Azeitona e Cheddar</h3><p>Sabor marcante.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne, Azeitona e Cheddar (M)', 21.50)" data-name="Carne, Azeitona e Cheddar (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Azeitona e Cheddar (G)', 32.00)" data-name="Carne, Azeitona e Cheddar (G)">GRANDE <span class="price">R$ 32,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne, Azeitona e Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;">  </span></h3><p>Qualidade garantida.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne, Azeitona e Catupiry (M)', 22.50)" data-name="Carne, Azeitona e Catupiry (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Azeitona e Catupiry (G)', 33.00)" data-name="Carne, Azeitona e Catupiry (G)">GRANDE <span class="price">R$ 33,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne, Milho e Queijo</h3><p>Doce toque do milho com queijo.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne, Milho e Queijo (M)', 21.50)" data-name="Carne, Milho e Queijo (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Milho e Queijo (G)', 31.00)" data-name="Carne, Milho e Queijo (G)">GRANDE <span class="price">R$ 31,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne, Milho e Cheddar ou Catupiry</h3><p>Escolha sua cremosidade.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne, Milho e Cheddar (M)', 22.00)" data-name="Carne, Milho e Cheddar (M)">CHEDDAR (M) <span class="price">R$ 22,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Milho e Catupiry (M)', 22.00)" data-name="Carne, Milho e Catupiry (M)">CATUPIRY (M) <span class="price">R$ 22,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Milho e Cheddar/Catupiry (G)', 33.00)" data-name="Carne, Milho e Cheddar/Catupiry (G)">GRANDE <span class="price">R$ 33,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne, Creme Palmito e Queijo</h3><p>Sofisticado e delicioso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne, Cr. Palmito e Queijo (M)', 21.00)" data-name="Carne, Cr. Palmito e Queijo (M)">MÉDIO <span class="price">R$ 21,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Cr. Palmito e Queijo (G)', 30.50)" data-name="Carne, Cr. Palmito e Queijo (G)">GRANDE <span class="price">R$ 30,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne, Creme Palmito e Cheddar</h3><p>Muito mais sabor.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne, Cr. Palmito e Cheddar (M)', 21.50)" data-name="Carne, Cr. Palmito e Cheddar (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Cr. Palmito e Cheddar (G)', 31.00)" data-name="Carne, Cr. Palmito e Cheddar (G)">GRANDE <span class="price">R$ 31,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne, Creme Palmito e Catupiry Original</h3><p>Experiência gourmet.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne, Cr. Palmito e Catupiry (M)', 22.00)" data-name="Carne, Cr. Palmito e Catupiry (M)">MÉDIO <span class="price">R$ 22,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne, Cr. Palmito e Catupiry (G)', 32.00)" data-name="Carne, Cr. Palmito e Catupiry (G)">GRANDE <span class="price">R$ 32,00</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pastéis de Frango -->
+    <div id="frango" class="tab-content">
+        <h2 class="categoria">Pastéis de Frango</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Frango desfiado, temperadinho e suculento!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango</h3><p>Simplesmente delicioso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango (M)', 15.50)" data-name="Frango (M)">MÉDIO <span class="price">R$ 15,50</span></button>
+                <button class="btn-add" onclick="addItem('Frango (G)', 22.50)" data-name="Frango (G)">GRANDE <span class="price">R$ 22,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango com Bacon</h3><p>O toque defumado que faz a diferença.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango c/ Bacon (M)', 16.50)" data-name="Frango c/ Bacon (M)">MÉDIO <span class="price">R$ 16,50</span></button>
+                <button class="btn-add" onclick="addItem('Frango c/ Bacon (G)', 23.50)" data-name="Frango c/ Bacon (G)">GRANDE <span class="price">R$ 23,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango com Azeitona ou Milho</h3><p>Escolha o seu complemento favorito.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango c/ Azeit/Milho (M)', 16.00)" data-name="Frango c/ Azeit/Milho (M)">MÉDIO <span class="price">R$ 16,00</span></button>
+                <button class="btn-add" onclick="addItem('Frango c/ Azeit/Milho (G)', 23.00)" data-name="Frango c/ Azeit/Milho (G)">GRANDE <span class="price">R$ 23,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango com Creme de Palmito</h3><p>Cremosidade irresistível.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango c/ Cr. Palmito (M)', 17.50)" data-name="Frango c/ Cr. Palmito (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Frango c/ Cr. Palmito (G)', 26.00)" data-name="Frango c/ Cr. Palmito (G)">GRANDE <span class="price">R$ 26,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango com Queijo</h3><p>Aquele puxa-puxa que a gente ama.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango c/ Queijo (M)', 18.00)" data-name="Frango c/ Queijo (M)">MÉDIO <span class="price">R$ 18,00</span></button>
+                <button class="btn-add" onclick="addItem('Frango c/ Queijo (G)', 26.00)" data-name="Frango c/ Queijo (G)">GRANDE <span class="price">R$ 26,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango com Cheddar</h3><p>Para quem ama sabor intenso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango c/ Cheddar (M)', 18.50)" data-name="Frango c/ Cheddar (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Frango c/ Cheddar (G)', 26.50)" data-name="Frango c/ Cheddar (G)">GRANDE <span class="price">R$ 26,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango com Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;">  </span></h3><p>O verdadeiro sabor do Catupiry.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango c/ Catupiry (M)', 19.00)" data-name="Frango c/ Catupiry (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Frango c/ Catupiry (G)', 27.50)" data-name="Frango c/ Catupiry (G)">GRANDE <span class="price">R$ 27,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Bacon e Queijo</h3><p>Combinação poderosa!</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Bacon e Queijo (M)', 19.50)" data-name="Frango, Bacon e Queijo (M)">MÉDIO <span class="price">R$ 19,50</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Bacon e Queijo (G)', 28.00)" data-name="Frango, Bacon e Queijo (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Bacon e Cheddar</h3><p>Sabor que não acaba mais.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Bacon e Cheddar (M)', 20.00)" data-name="Frango, Bacon e Cheddar (M)">MÉDIO <span class="price">R$ 20,00</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Bacon e Cheddar (G)', 28.50)" data-name="Frango, Bacon e Cheddar (G)">GRANDE <span class="price">R$ 28,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Bacon e Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;">  </span></h3><p>O melhor de todos os mundos.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Bacon e Catupiry (M)', 20.50)" data-name="Frango, Bacon e Catupiry (M)">MÉDIO <span class="price">R$ 20,50</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Bacon e Catupiry (G)', 29.50)" data-name="Frango, Bacon e Catupiry (G)">GRANDE <span class="price">R$ 29,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Azeitona e Queijo</h3><p>Clássico com toque especial.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Azeitona e Queijo (M)', 19.00)" data-name="Frango, Azeitona e Queijo (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Azeitona e Queijo (G)', 27.50)" data-name="Frango, Azeitona e Queijo (G)">GRANDE <span class="price">R$ 27,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Azeitona e Cheddar</h3><p>Marcante e delicioso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Azeitona e Cheddar (M)', 19.50)" data-name="Frango, Azeitona e Cheddar (M)">MÉDIO <span class="price">R$ 19,50</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Azeitona e Cheddar (G)', 28.00)" data-name="Frango, Azeitona e Cheddar (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Azeitona e Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;">  </span></h3><p>Qualidade que se prova.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Azeitona e Catupiry (M)', 20.00)" data-name="Frango, Azeitona e Catupiry (M)">MÉDIO <span class="price">R$ 20,00</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Azeitona e Catupiry (G)', 29.00)" data-name="Frango, Azeitona e Catupiry (G)">GRANDE <span class="price">R$ 29,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Milho e Queijo</h3><p>Leve e saboroso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Milho e Queijo (M)', 19.00)" data-name="Frango, Milho e Queijo (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Milho e Queijo (G)', 27.50)" data-name="Frango, Milho e Queijo (G)">GRANDE <span class="price">R$ 27,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Milho e Cheddar</h3><p>Cremosidade com toque doce do milho.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Milho e Cheddar (M)', 19.50)" data-name="Frango, Milho e Cheddar (M)">MÉDIO <span class="price">R$ 19,50</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Milho e Cheddar (G)', 28.00)" data-name="Frango, Milho e Cheddar (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Milho e Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;">  </span></h3><p>Combinação perfeita.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Milho e Catupiry (M)', 20.00)" data-name="Frango, Milho e Catupiry (M)">MÉDIO <span class="price">R$ 20,00</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Milho e Catupiry (G)', 29.00)" data-name="Frango, Milho e Catupiry (G)">GRANDE <span class="price">R$ 29,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Creme Palmito e Queijo</h3><p>Sofisticação no sabor.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Cr. Palmito e Queijo (M)', 17.50)" data-name="Frango, Cr. Palmito e Queijo (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Cr. Palmito e Queijo (G)', 26.50)" data-name="Frango, Cr. Palmito e Queijo (G)">GRANDE <span class="price">R$ 26,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Creme Palmito e Cheddar</h3><p>Explosão de sabores.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Cr. Palmito e Cheddar (M)', 20.00)" data-name="Frango, Cr. Palmito e Cheddar (M)">MÉDIO <span class="price">R$ 20,00</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Cr. Palmito e Cheddar (G)', 29.00)" data-name="Frango, Cr. Palmito e Cheddar (G)">GRANDE <span class="price">R$ 29,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Frango, Creme Palmito e Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;">  </span></h3><p>Para paladares exigentes.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Frango, Cr. Palmito e Catupiry (M)', 20.50)" data-name="Frango, Cr. Palmito e Catupiry (M)">MÉDIO <span class="price">R$ 20,50</span></button>
+                <button class="btn-add" onclick="addItem('Frango, Cr. Palmito e Catupiry (G)', 30.00)" data-name="Frango, Cr. Palmito e Catupiry (G)">GRANDE <span class="price">R$ 30,00</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pastéis de Calabresa -->
+    <div id="calabresa" class="tab-content">
+        <h2 class="categoria">Pastéis de Calabresa</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Sabor defumado e marcante que todo mundo adora!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Calabresa (Simples ou com Azeitona)</h3><p>O sabor tradicional.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa (M)', 15.00)" data-name="Calabresa (M)">MÉDIO <span class="price">R$ 15,00</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa (G)', 21.50)" data-name="Calabresa (G)">GRANDE <span class="price">R$ 21,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa com Bacon</h3><p>Dupla defumada irresistível.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa c/ Bacon (M)', 15.50)" data-name="Calabresa c/ Bacon (M)">MÉDIO <span class="price">R$ 15,50</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa c/ Bacon (G)', 22.50)" data-name="Calabresa c/ Bacon (G)">GRANDE <span class="price">R$ 22,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa com Queijo</h3><p>Derrete na boca.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa c/ Queijo (M)', 16.50)" data-name="Calabresa c/ Queijo (M)">MÉDIO <span class="price">R$ 16,50</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa c/ Queijo (G)', 24.00)" data-name="Calabresa c/ Queijo (G)">GRANDE <span class="price">R$ 24,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa com Cheddar</h3><p>Sabor intenso e cremoso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa c/ Cheddar (M)', 17.00)" data-name="Calabresa c/ Cheddar (M)">MÉDIO <span class="price">R$ 17,00</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa c/ Cheddar (G)', 25.00)" data-name="Calabresa c/ Cheddar (G)">GRANDE <span class="price">R$ 25,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa com Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;"></span></h3><p>Cremosidade sem igual.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa c/ Catupiry (M)', 18.00)" data-name="Calabresa c/ Catupiry (M)">MÉDIO <span class="price">R$ 18,00</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa c/ Catupiry (G)', 26.00)" data-name="Calabresa c/ Catupiry (G)">GRANDE <span class="price">R$ 26,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa, Bacon e Queijo</h3><p>Trio parada dura de sabor.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa, Bacon e Queijo (M)', 18.50)" data-name="Calabresa, Bacon e Queijo (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa, Bacon e Queijo (G)', 27.00)" data-name="Calabresa, Bacon e Queijo (G)">GRANDE <span class="price">R$ 27,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa, Bacon e Cheddar</h3><p>Explosão de sabor.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa, Bacon e Cheddar (M)', 19.00)" data-name="Calabresa, Bacon e Cheddar (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa, Bacon e Cheddar (G)', 28.00)" data-name="Calabresa, Bacon e Cheddar (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa, Bacon e Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;"></span></h3><p>Para quem sabe o que é bom.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa, Bacon e Catupiry (M)', 19.50)" data-name="Calabresa, Bacon e Catupiry (M)">MÉDIO <span class="price">R$ 19,50</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa, Bacon e Catupiry (G)', 28.50)" data-name="Calabresa, Bacon e Catupiry (G)">GRANDE <span class="price">R$ 28,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa, Azeitona e Queijo</h3><p>Clássico com toque especial.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa, Azeitona e Queijo (M)', 18.00)" data-name="Calabresa, Azeitona e Queijo (M)">MÉDIO <span class="price">R$ 18,00</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa, Azeitona e Queijo (G)', 26.00)" data-name="Calabresa, Azeitona e Queijo (G)">GRANDE <span class="price">R$ 26,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa, Azeitona e Cheddar</h3><p>Combinação perfeita.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa, Azeitona e Cheddar (M)', 18.50)" data-name="Calabresa, Azeitona e Cheddar (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa, Azeitona e Cheddar (G)', 27.00)" data-name="Calabresa, Azeitona e Cheddar (G)">GRANDE <span class="price">R$ 27,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa, Azeitona e Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;"></span></h3><p>Deliciosamente cremoso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa, Azeitona e Catupiry (M)', 19.00)" data-name="Calabresa, Azeitona e Catupiry (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa, Azeitona e Catupiry (G)', 28.00)" data-name="Calabresa, Azeitona e Catupiry (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa, Milho e Queijo</h3><p>O doce do milho equilibra o sabor.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa, Milho e Queijo (M)', 18.00)" data-name="Calabresa, Milho e Queijo (M)">MÉDIO <span class="price">R$ 18,00</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa, Milho e Queijo (G)', 26.00)" data-name="Calabresa, Milho e Queijo (G)">GRANDE <span class="price">R$ 26,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa, Milho e Cheddar</h3><p>Sabor único.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa, Milho e Cheddar (M)', 18.50)" data-name="Calabresa, Milho e Cheddar (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa, Milho e Cheddar (G)', 27.00)" data-name="Calabresa, Milho e Cheddar (G)">GRANDE <span class="price">R$ 27,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Calabresa, Milho e Catupiry Original <span style="color:var(--primary-green); font-size:0.8em;"></span></h3><p>Experimente e apaixone-se.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Calabresa, Milho e Catupiry (M)', 19.00)" data-name="Calabresa, Milho e Catupiry (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Calabresa, Milho e Catupiry (G)', 28.50)" data-name="Calabresa, Milho e Catupiry (G)">GRANDE <span class="price">R$ 28,50</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recheios de Creme de Palmito -->
+    <div id="palmito" class="tab-content">
+        <h2 class="categoria">Pastéis de Creme de Palmito</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Leveza e sofisticação em cada pedaço!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme de Palmito</h3><p>Delicado e cremoso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Creme de Palmito (M)', 17.50)" data-name="Creme de Palmito (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Creme de Palmito (G)', 26.50)" data-name="Creme de Palmito (G)">GRANDE <span class="price">R$ 26,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme de Palmito com Bacon</h3><p>Contraste de sabores incrível.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Creme de Palmito c/ Bacon (M)', 18.50)" data-name="Creme de Palmito c/ Bacon (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Creme de Palmito c/ Bacon (G)', 27.50)" data-name="Creme de Palmito c/ Bacon (G)">GRANDE <span class="price">R$ 27,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme de Palmito com Azeitona ou Milho</h3><p>Toque especial para você.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Creme de Palmito c/ Azeit/Milho (M)', 18.00)" data-name="Creme de Palmito c/ Azeit/Milho (M)">MÉDIO <span class="price">R$ 18,00</span></button>
+                <button class="btn-add" onclick="addItem('Creme de Palmito c/ Azeit/Milho (G)', 27.00)" data-name="Creme de Palmito c/ Azeit/Milho (G)">GRANDE <span class="price">R$ 27,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme de Palmito com Queijo ou Catupiry</h3><p>Muito mais cremosidade.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Creme de Palmito c/ Queijo/Catupiry (M)', 19.50)" data-name="Creme de Palmito c/ Queijo/Catupiry (M)">MÉDIO <span class="price">R$ 19,50</span></button>
+                <button class="btn-add" onclick="addItem('Creme de Palmito c/ Queijo/Catupiry (G)', 29.00)" data-name="Creme de Palmito c/ Queijo/Catupiry (G)">GRANDE <span class="price">R$ 29,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme de Palmito com Cheddar</h3><p>Sabor marcante do cheddar.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Creme de Palmito c/ Cheddar (M)', 19.00)" data-name="Creme de Palmito c/ Cheddar (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Creme de Palmito c/ Cheddar (G)', 28.00)" data-name="Creme de Palmito c/ Cheddar (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme Palmito, Bacon e Queijo</h3><p>Combinação gourmet.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Bacon e Queijo (M)', 20.50)" data-name="Cr. Palmito, Bacon e Queijo (M)">MÉDIO <span class="price">R$ 20,50</span></button>
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Bacon e Queijo (G)', 31.00)" data-name="Cr. Palmito, Bacon e Queijo (G)">GRANDE <span class="price">R$ 31,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme Palmito, Bacon e Cheddar</h3><p>Para quem ama sabor forte.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Bacon e Cheddar (M)', 21.00)" data-name="Cr. Palmito, Bacon e Cheddar (M)">MÉDIO <span class="price">R$ 21,00</span></button>
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Bacon e Cheddar (G)', 32.00)" data-name="Cr. Palmito, Bacon e Cheddar (G)">GRANDE <span class="price">R$ 32,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme Palmito, Bacon e Catupiry</h3><p>Cremosidade e crocância.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Bacon e Catupiry (M)', 22.00)" data-name="Cr. Palmito, Bacon e Catupiry (M)">MÉDIO <span class="price">R$ 22,00</span></button>
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Bacon e Catupiry (G)', 33.00)" data-name="Cr. Palmito, Bacon e Catupiry (G)">GRANDE <span class="price">R$ 33,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme Palmito, Azeitona e Queijo</h3><p>Harmonia de sabores.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Azeitona e Queijo (M)', 20.00)" data-name="Cr. Palmito, Azeitona e Queijo (M)">MÉDIO <span class="price">R$ 20,00</span></button>
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Azeitona e Queijo (G)', 30.00)" data-name="Cr. Palmito, Azeitona e Queijo (G)">GRANDE <span class="price">R$ 30,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme Palmito, Azeitona e Cheddar</h3><p>Sabor inesquecível.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Azeitona e Cheddar (M)', 20.50)" data-name="Cr. Palmito, Azeitona e Cheddar (M)">MÉDIO <span class="price">R$ 20,50</span></button>
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Azeitona e Cheddar (G)', 30.50)" data-name="Cr. Palmito, Azeitona e Cheddar (G)">GRANDE <span class="price">R$ 30,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme Palmito, Azeitona e Catupiry</h3><p>Suave e saboroso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Azeitona e Catupiry (M)', 21.50)" data-name="Cr. Palmito, Azeitona e Catupiry (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Azeitona e Catupiry (G)', 32.00)" data-name="Cr. Palmito, Azeitona e Catupiry (G)">GRANDE <span class="price">R$ 32,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme Palmito, Milho e Queijo</h3><p>Combinação leve.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Milho e Queijo (M)', 20.00)" data-name="Cr. Palmito, Milho e Queijo (M)">MÉDIO <span class="price">R$ 20,00</span></button>
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Milho e Queijo (G)', 30.00)" data-name="Cr. Palmito, Milho e Queijo (G)">GRANDE <span class="price">R$ 30,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme Palmito, Milho e Cheddar</h3><p>Mistura surpreendente.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Milho e Cheddar (M)', 20.50)" data-name="Cr. Palmito, Milho e Cheddar (M)">MÉDIO <span class="price">R$ 20,50</span></button>
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Milho e Cheddar (G)', 31.00)" data-name="Cr. Palmito, Milho e Cheddar (G)">GRANDE <span class="price">R$ 31,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Creme Palmito, Milho e Catupiry</h3><p>Textura perfeita.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Milho e Catupiry (M)', 21.50)" data-name="Cr. Palmito, Milho e Catupiry (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Cr. Palmito, Milho e Catupiry (G)', 32.00)" data-name="Cr. Palmito, Milho e Catupiry (G)">GRANDE <span class="price">R$ 32,00</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recheios de Queijo / Brócolis / Especiais -->
+    <div id="especiais" class="tab-content">
+        <h2 class="categoria">Queijo / Brócolis / Especiais</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Seleção especial de sabores e texturas!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Queijo</h3><p>Simplesmente delicioso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Queijo Simples (M)', 17.00)" data-name="Queijo Simples (M)">MÉDIO <span class="price">R$ 17,00</span></button>
+                <button class="btn-add" onclick="addItem('Queijo Simples (G)', 24.50)" data-name="Queijo Simples (G)">GRANDE <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Queijo c/ Milho/Azeit (G)', 25.50)" data-name="Queijo c/ Milho/Azeit (G)">G C/ MILHO/AZEIT <span class="price">R$ 25,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Queijo com Bacon</h3><p>Clássico que nunca falha.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Queijo c/ Bacon (M)', 17.50)" data-name="Queijo c/ Bacon (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Queijo c/ Bacon (G)', 25.50)" data-name="Queijo c/ Bacon (G)">GRANDE <span class="price">R$ 25,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Pizza</h3><p>O sabor da Itália no seu pastel.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pizza (M)', 17.50)" data-name="Pizza (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Pizza (G)', 26.00)" data-name="Pizza (G)">GRANDE <span class="price">R$ 26,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Portuguesa Original</h3><p>Receita tradicional e completa.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Portuguesa (M)', 18.50)" data-name="Portuguesa (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Portuguesa (G)', 26.50)" data-name="Portuguesa (G)">GRANDE <span class="price">R$ 26,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Duplo Queijo (Queijo com Catupiry)</h3><p>Dobro de sabor.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Duplo Queijo (Catupiry) (M)', 20.00)" data-name="Duplo Queijo (Catupiry) (M)">MÉDIO <span class="price">R$ 20,00</span></button>
+                <button class="btn-add" onclick="addItem('Duplo Queijo (Catupiry) (G)', 30.00)" data-name="Duplo Queijo (Catupiry) (G)">GRANDE <span class="price">R$ 30,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Duplo Queijo I (Queijo com Cheddar)</h3><p>Intenso e cremoso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Duplo Queijo (Cheddar) (M)', 19.00)" data-name="Duplo Queijo (Cheddar) (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Duplo Queijo (Cheddar) (G)', 28.50)" data-name="Duplo Queijo (Cheddar) (G)">GRANDE <span class="price">R$ 28,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Triplo Queijo (Queijo, Cheddar e Catupiry)</h3><p>A união perfeita dos queijos.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Triplo Queijo (M)', 21.00)" data-name="Triplo Queijo (M)">MÉDIO <span class="price">R$ 21,00</span></button>
+                <button class="btn-add" onclick="addItem('Triplo Queijo (G)', 31.00)" data-name="Triplo Queijo (G)">GRANDE <span class="price">R$ 31,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Brócolis, Bacon e Queijo</h3><p>Verde, saboroso e crocante.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Brócolis, Bacon e Queijo (M)', 18.50)" data-name="Brócolis, Bacon e Queijo (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Brócolis, Bacon e Queijo (G)', 26.00)" data-name="Brócolis, Bacon e Queijo (G)">GRANDE <span class="price">R$ 26,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Brócolis, Bacon e Cheddar ou Catupiry</h3><p>Escolha sua cremosidade favorita.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Brócolis, Bacon e Cheddar (M)', 19.00)" data-name="Brócolis, Bacon e Cheddar (M)">CHEDDAR (M) <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Brócolis, Bacon e Catupiry (M)', 19.50)" data-name="Brócolis, Bacon e Catupiry (M)">CATUPIRY (M) <span class="price">R$ 19,50</span></button>
+                <button class="btn-add" onclick="addItem('Brócolis, Bacon e Ch/Cat (G)', 27.00)" data-name="Brócolis, Bacon e Ch/Cat (G)">GRANDE <span class="price">R$ 27,00</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Brócolis, Azeitona e Queijo</h3><p>Leve e saudável.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Brócolis, Azeitona e Queijo (M)', 17.00)" data-name="Brócolis, Azeitona e Queijo (M)">MÉDIO <span class="price">R$ 17,00</span></button>
+                <button class="btn-add" onclick="addItem('Brócolis, Azeitona e Queijo (G)', 24.50)" data-name="Brócolis, Azeitona e Queijo (G)">GRANDE <span class="price">R$ 24,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Brócolis, Azeitona e Cheddar</h3><p>Sabor que surpreende.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Brócolis, Azeitona e Cheddar (M)', 17.50)" data-name="Brócolis, Azeitona e Cheddar (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Brócolis, Azeitona e Cheddar (G)', 25.50)" data-name="Brócolis, Azeitona e Cheddar (G)">GRANDE <span class="price">R$ 25,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Brócolis, Azeitona e Catupiry</h3><p>Delicado e delicioso.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Brócolis, Azeitona e Catupiry (M)', 18.00)" data-name="Brócolis, Azeitona e Catupiry (M)">MÉDIO <span class="price">R$ 18,00</span></button>
+                <button class="btn-add" onclick="addItem('Brócolis, Azeitona e Catupiry (G)', 26.50)" data-name="Brócolis, Azeitona e Catupiry (G)">GRANDE <span class="price">R$ 26,50</span></button>
+            </div>
+        </div>
+
+        <div class="item">
+            <div class="item-info"><h3>Brócolis, Creme Palmito e Catupiry</h3><p>Combinação premium.</p></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Brócolis, Cr. Palmito e Catupiry (M)', 20.00)" data-name="Brócolis, Cr. Palmito e Catupiry (M)">MÉDIO <span class="price">R$ 20,00</span></button>
+                <button class="btn-add" onclick="addItem('Brócolis, Cr. Palmito e Catupiry (G)', 30.00)" data-name="Brócolis, Cr. Palmito e Catupiry (G)">GRANDE <span class="price">R$ 30,00</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monte o Seu -->
+    <div id="monte-seu" class="tab-content">
+        <h2 class="categoria">Monte o Seu Pastel</h2>
+        <div class="item" style="border: 2px solid var(--primary-red); background-color: #fff8e1;">
+            <div class="item-info">
+                <h3>PASTEL GRANDE A GOSTO (25cm)</h3>
+                <p style="color: black; font-weight: bold;">Escolha até 5 recheios de sua preferência!</p>
+                <p style="color: var(--primary-red); font-weight: 900; font-size: 14px; margin-top: 5px;">🎁 GRÁTIS: 1 PEPSI LATA 350ML + 1 BOMBOM SONHO DE VALSA</p>
+            </div>
+            
+            <div style="margin: 15px 0;">
+                <p style="font-weight:bold; margin-bottom:10px;">Selecione os recheios (Máx. 5): <span id="monte-seu-count" style="color:var(--primary-red)">0/5</span></p>
+                <div class="monte-seu-options" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <label><input type="checkbox" name="recheio" value="Carne" onchange="updateMonteSeuCount()"> Carne</label>
+                    <label><input type="checkbox" name="recheio" value="Queijo" onchange="updateMonteSeuCount()"> Queijo</label>
+                    <label><input type="checkbox" name="recheio" value="Frango" onchange="updateMonteSeuCount()"> Frango</label>
+                    <label><input type="checkbox" name="recheio" value="Calabresa" onchange="updateMonteSeuCount()"> Calabresa</label>
+                    <label><input type="checkbox" name="recheio" value="Presunto" onchange="updateMonteSeuCount()"> Presunto</label>
+                    <label><input type="checkbox" name="recheio" value="Bacon" onchange="updateMonteSeuCount()"> Bacon</label>
+                    <label><input type="checkbox" name="recheio" value="Palmito" onchange="updateMonteSeuCount()"> Palmito</label>
+                    <label><input type="checkbox" name="recheio" value="Milho" onchange="updateMonteSeuCount()"> Milho</label>
+                    <label><input type="checkbox" name="recheio" value="Azeitona" onchange="updateMonteSeuCount()"> Azeitona</label>
+                    <label><input type="checkbox" name="recheio" value="Catupiry" onchange="updateMonteSeuCount()"> Catupiry</label>
+                    <label><input type="checkbox" name="recheio" value="Cheddar" onchange="updateMonteSeuCount()"> Cheddar</label>
+                    <label><input type="checkbox" name="recheio" value="Ovo" onchange="updateMonteSeuCount()"> Ovo</label>
+                    <label><input type="checkbox" name="recheio" value="Tomate" onchange="updateMonteSeuCount()"> Tomate</label>
+                    <label><input type="checkbox" name="recheio" value="Creme de Palmito" onchange="updateMonteSeuCount()"> Creme de Palmito</label>
+                </div>
+            </div>
+
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addMonteSeuItem()" style="width: 100%;">ADICIONAR AO CARRINHO <span class="price">R$ 45,00</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bebidas -->
+    <div id="bebidas" class="tab-content">
+        <h2 class="categoria">Bebidas (Latas e Garrafas)</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Refrescância para acompanhar!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Pepsi / Pepsi Zero (Lata 350ml)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Pepsi / Pepsi Zero (Lata 350ml)', 5.50)" data-name="Pepsi / Pepsi Zero (Lata 350ml)">PEDIR <span class="price">R$ 5,50</span></button></div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Guaraná Antártica / Zero (Lata 350ml)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Guaraná Antártica / Zero (Lata 350ml)', 5.50)" data-name="Guaraná Antártica / Zero (Lata 350ml)">PEDIR <span class="price">R$ 5,50</span></button></div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Coca-Cola / Coca Zero (Lata 350ml)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Coca-Cola / Coca Zero (Lata 350ml)', 6.00)" data-name="Coca-Cola / Coca Zero (Lata 350ml)">PEDIR <span class="price">R$ 6,00</span></button></div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Fanta Uva (Lata 350ml)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Fanta Uva (Lata 350ml)', 5.50)" data-name="Fanta Uva (Lata 350ml)">PEDIR <span class="price">R$ 5,50</span></button></div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Guaraná Antártica (1 Litro)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Guaraná Antártica (1 Litro)', 7.50)" data-name="Guaraná Antártica (1 Litro)">PEDIR <span class="price">R$ 7,50</span></button></div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Coca-Cola / Coca Zero (1 Litro)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Coca-Cola / Coca Zero (1 Litro)', 9.50)" data-name="Coca-Cola / Coca Zero (1 Litro)">PEDIR <span class="price">R$ 9,50</span></button></div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Guaraná Antártica (2 Litros)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Guaraná Antártica (2 Litros)', 12.00)" data-name="Guaraná Antártica (2 Litros)">PEDIR <span class="price">R$ 12,00</span></button></div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pepsi / Pepsi Zero (2 Litros)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Pepsi / Pepsi Zero (2 Litros)', 11.00)" data-name="Pepsi / Pepsi Zero (2 Litros)">PEDIR <span class="price">R$ 11,00</span></button></div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Coca-Cola / Coca Zero (2 Litros)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Coca-Cola / Coca Zero (2 Litros)', 13.00)" data-name="Coca-Cola / Coca Zero (2 Litros)">PEDIR <span class="price">R$ 13,00</span></button></div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Água com Gás Cristal (500ml)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Água com Gás Cristal (500ml)', 3.00)" data-name="Água com Gás Cristal (500ml)">PEDIR <span class="price">R$ 3,00</span></button></div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Água com Gás Cristal (1,5 Litro)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Água com Gás Cristal (1,5 Litro)', 6.50)" data-name="Água com Gás Cristal (1,5 Litro)">PEDIR <span class="price">R$ 6,50</span></button></div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Suco Nativo Uva (290ml)</h3></div>
+            <div class="botoes-precos"><button class="btn-add" onclick="addItem('Suco Nativo Uva (290ml)', 3.00)" data-name="Suco Nativo Uva (290ml)">PEDIR <span class="price">R$ 3,00</span></button></div>
+        </div>
+    </div>
+
+<!-- Cupim -->
+    <div id="cupim" class="tab-content">
+        <h2 class="categoria">Recheios Com Cupim</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Deliciosos pastéis de Cupim!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Cupim</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim (M)', 24.00)" data-name="Cupim (M)">MÉDIO <span class="price">R$ 24,00</span></button>
+                <button class="btn-add" onclick="addItem('Cupim (G)', 33.00)" data-name="Cupim (G)">GRANDE <span class="price">R$ 33,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim com Bacon</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim com Bacon (M)', 24.50)" data-name="Cupim com Bacon (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim com Bacon (G)', 33.50)" data-name="Cupim com Bacon (G)">GRANDE <span class="price">R$ 33,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim com Azeitona</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim com Azeitona (M)', 24.50)" data-name="Cupim com Azeitona (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim com Azeitona (G)', 33.50)" data-name="Cupim com Azeitona (G)">GRANDE <span class="price">R$ 33,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim com Milho</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim com Milho (M)', 24.50)" data-name="Cupim com Milho (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim com Milho (G)', 33.50)" data-name="Cupim com Milho (G)">GRANDE <span class="price">R$ 33,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim com Creme de Palmito</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim com Creme de Palmito (M)', 25.00)" data-name="Cupim com Creme de Palmito (M)">MÉDIO <span class="price">R$ 25,00</span></button>
+                <button class="btn-add" onclick="addItem('Cupim com Creme de Palmito (G)', 34.00)" data-name="Cupim com Creme de Palmito (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim com Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim com Queijo (M)', 25.00)" data-name="Cupim com Queijo (M)">MÉDIO <span class="price">R$ 25,00</span></button>
+                <button class="btn-add" onclick="addItem('Cupim com Queijo (G)', 34.00)" data-name="Cupim com Queijo (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim com Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim com Cheddar (M)', 25.50)" data-name="Cupim com Cheddar (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim com Cheddar (G)', 34.50)" data-name="Cupim com Cheddar (G)">GRANDE <span class="price">R$ 34,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim com Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim com Catupiry Original (M)', 26.50)" data-name="Cupim com Catupiry Original (M)">MÉDIO <span class="price">R$ 26,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim com Catupiry Original (G)', 36.00)" data-name="Cupim com Catupiry Original (G)">GRANDE <span class="price">R$ 36,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Bacon / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Bacon / Queijo (M)', 25.00)" data-name="Cupim / Bacon / Queijo (M)">MÉDIO <span class="price">R$ 25,00</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Bacon / Queijo (G)', 36.50)" data-name="Cupim / Bacon / Queijo (G)">GRANDE <span class="price">R$ 36,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Bacon / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Bacon / Cheddar (M)', 25.50)" data-name="Cupim / Bacon / Cheddar (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Bacon / Cheddar (G)', 37.00)" data-name="Cupim / Bacon / Cheddar (G)">GRANDE <span class="price">R$ 37,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Bacon / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Bacon / Catupiry Original (M)', 26.50)" data-name="Cupim / Bacon / Catupiry Original (M)">MÉDIO <span class="price">R$ 26,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Bacon / Catupiry Original (G)', 38.00)" data-name="Cupim / Bacon / Catupiry Original (G)">GRANDE <span class="price">R$ 38,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Azeitona / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Azeitona / Queijo (M)', 25.00)" data-name="Cupim / Azeitona / Queijo (M)">MÉDIO <span class="price">R$ 25,00</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Azeitona / Queijo (G)', 36.50)" data-name="Cupim / Azeitona / Queijo (G)">GRANDE <span class="price">R$ 36,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Azeitona / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Azeitona / Cheddar (M)', 25.50)" data-name="Cupim / Azeitona / Cheddar (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Azeitona / Cheddar (G)', 37.00)" data-name="Cupim / Azeitona / Cheddar (G)">GRANDE <span class="price">R$ 37,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Azeitona / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Azeitona / Catupiry Original (M)', 26.50)" data-name="Cupim / Azeitona / Catupiry Original (M)">MÉDIO <span class="price">R$ 26,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Azeitona / Catupiry Original (G)', 38.00)" data-name="Cupim / Azeitona / Catupiry Original (G)">GRANDE <span class="price">R$ 38,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Milho / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Milho / Queijo (M)', 25.00)" data-name="Cupim / Milho / Queijo (M)">MÉDIO <span class="price">R$ 25,00</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Milho / Queijo (G)', 36.50)" data-name="Cupim / Milho / Queijo (G)">GRANDE <span class="price">R$ 36,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Milho / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Milho / Cheddar (M)', 25.50)" data-name="Cupim / Milho / Cheddar (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Milho / Cheddar (G)', 37.00)" data-name="Cupim / Milho / Cheddar (G)">GRANDE <span class="price">R$ 37,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Milho / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Milho / Catupiry Original (M)', 26.50)" data-name="Cupim / Milho / Catupiry Original (M)">MÉDIO <span class="price">R$ 26,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Milho / Catupiry Original (G)', 38.00)" data-name="Cupim / Milho / Catupiry Original (G)">GRANDE <span class="price">R$ 38,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Creme de Palmito / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Creme de Palmito / Queijo (M)', 25.00)" data-name="Cupim / Creme de Palmito / Queijo (M)">MÉDIO <span class="price">R$ 25,00</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Creme de Palmito / Queijo (G)', 36.50)" data-name="Cupim / Creme de Palmito / Queijo (G)">GRANDE <span class="price">R$ 36,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Creme de Palmito / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Creme de Palmito / Cheddar (M)', 25.50)" data-name="Cupim / Creme de Palmito / Cheddar (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Creme de Palmito / Cheddar (G)', 37.00)" data-name="Cupim / Creme de Palmito / Cheddar (G)">GRANDE <span class="price">R$ 37,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Cupim / Creme de Palmito / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Cupim / Creme de Palmito / Catupiry Original (M)', 26.50)" data-name="Cupim / Creme de Palmito / Catupiry Original (M)">MÉDIO <span class="price">R$ 26,50</span></button>
+                <button class="btn-add" onclick="addItem('Cupim / Creme de Palmito / Catupiry Original (G)', 38.00)" data-name="Cupim / Creme de Palmito / Catupiry Original (G)">GRANDE <span class="price">R$ 38,00</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Costela -->
+    <div id="costela" class="tab-content">
+        <h2 class="categoria">Recheios Com Costela</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Deliciosos pastéis de Costela!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Costela</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela (M)', 22.50)" data-name="Costela (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela (G)', 33.50)" data-name="Costela (G)">GRANDE <span class="price">R$ 33,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela com Bacon</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela com Bacon (M)', 23.00)" data-name="Costela com Bacon (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Costela com Bacon (G)', 34.00)" data-name="Costela com Bacon (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela com Azeitona</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela com Azeitona (M)', 23.00)" data-name="Costela com Azeitona (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Costela com Azeitona (G)', 33.50)" data-name="Costela com Azeitona (G)">GRANDE <span class="price">R$ 33,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela com Milho</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela com Milho (M)', 23.00)" data-name="Costela com Milho (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Costela com Milho (G)', 33.50)" data-name="Costela com Milho (G)">GRANDE <span class="price">R$ 33,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela com Creme de Palmito</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela com Creme de Palmito (M)', 23.50)" data-name="Costela com Creme de Palmito (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela com Creme de Palmito (G)', 33.00)" data-name="Costela com Creme de Palmito (G)">GRANDE <span class="price">R$ 33,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela com Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela com Queijo (M)', 22.50)" data-name="Costela com Queijo (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela com Queijo (G)', 34.50)" data-name="Costela com Queijo (G)">GRANDE <span class="price">R$ 34,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela com Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela com Cheddar (M)', 23.50)" data-name="Costela com Cheddar (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela com Cheddar (G)', 34.50)" data-name="Costela com Cheddar (G)">GRANDE <span class="price">R$ 34,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela com Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela com Catupiry Original (M)', 24.50)" data-name="Costela com Catupiry Original (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela com Catupiry Original (G)', 36.00)" data-name="Costela com Catupiry Original (G)">GRANDE <span class="price">R$ 36,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Bacon / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Bacon / Queijo (M)', 24.50)" data-name="Costela / Bacon / Queijo (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Bacon / Queijo (G)', 36.50)" data-name="Costela / Bacon / Queijo (G)">GRANDE <span class="price">R$ 36,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Bacon / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Bacon / Cheddar (M)', 24.50)" data-name="Costela / Bacon / Cheddar (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Bacon / Cheddar (G)', 37.00)" data-name="Costela / Bacon / Cheddar (G)">GRANDE <span class="price">R$ 37,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Bacon / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Bacon / Catupiry Original (M)', 25.50)" data-name="Costela / Bacon / Catupiry Original (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Bacon / Catupiry Original (G)', 37.50)" data-name="Costela / Bacon / Catupiry Original (G)">GRANDE <span class="price">R$ 37,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Azeitona / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Azeitona / Queijo (M)', 24.50)" data-name="Costela / Azeitona / Queijo (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Azeitona / Queijo (G)', 36.50)" data-name="Costela / Azeitona / Queijo (G)">GRANDE <span class="price">R$ 36,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Azeitona / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Azeitona / Cheddar (M)', 24.50)" data-name="Costela / Azeitona / Cheddar (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Azeitona / Cheddar (G)', 37.00)" data-name="Costela / Azeitona / Cheddar (G)">GRANDE <span class="price">R$ 37,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Azeitona / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Azeitona / Catupiry Original (M)', 25.50)" data-name="Costela / Azeitona / Catupiry Original (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Azeitona / Catupiry Original (G)', 38.00)" data-name="Costela / Azeitona / Catupiry Original (G)">GRANDE <span class="price">R$ 38,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Milho / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Milho / Queijo (M)', 25.00)" data-name="Costela / Milho / Queijo (M)">MÉDIO <span class="price">R$ 25,00</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Milho / Queijo (G)', 36.50)" data-name="Costela / Milho / Queijo (G)">GRANDE <span class="price">R$ 36,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Milho / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Milho / Cheddar (M)', 24.50)" data-name="Costela / Milho / Cheddar (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Milho / Cheddar (G)', 37.00)" data-name="Costela / Milho / Cheddar (G)">GRANDE <span class="price">R$ 37,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Milho / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Milho / Catupiry Original (M)', 25.50)" data-name="Costela / Milho / Catupiry Original (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Milho / Catupiry Original (G)', 38.00)" data-name="Costela / Milho / Catupiry Original (G)">GRANDE <span class="price">R$ 38,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Creme de Palmito / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Creme de Palmito / Queijo (M)', 23.50)" data-name="Costela / Creme de Palmito / Queijo (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Creme de Palmito / Queijo (G)', 35.50)" data-name="Costela / Creme de Palmito / Queijo (G)">GRANDE <span class="price">R$ 35,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Creme de Palmito / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Creme de Palmito / Cheddar (M)', 24.00)" data-name="Costela / Creme de Palmito / Cheddar (M)">MÉDIO <span class="price">R$ 24,00</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Creme de Palmito / Cheddar (G)', 36.00)" data-name="Costela / Creme de Palmito / Cheddar (G)">GRANDE <span class="price">R$ 36,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Costela / Creme de Palmito / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Costela / Creme de Palmito / Catupiry Original (M)', 25.00)" data-name="Costela / Creme de Palmito / Catupiry Original (M)">MÉDIO <span class="price">R$ 25,00</span></button>
+                <button class="btn-add" onclick="addItem('Costela / Creme de Palmito / Catupiry Original (G)', 37.00)" data-name="Costela / Creme de Palmito / Catupiry Original (G)">GRANDE <span class="price">R$ 37,00</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pernil -->
+    <div id="pernil" class="tab-content">
+        <h2 class="categoria">Recheios Com Pernil</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Deliciosos pastéis de Pernil!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Pernil</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil (M)', 19.00)" data-name="Pernil (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Pernil (G)', 29.00)" data-name="Pernil (G)">GRANDE <span class="price">R$ 29,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil com Bacon</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil com Bacon (M)', 20.00)" data-name="Pernil com Bacon (M)">MÉDIO <span class="price">R$ 20,00</span></button>
+                <button class="btn-add" onclick="addItem('Pernil com Bacon (G)', 30.00)" data-name="Pernil com Bacon (G)">GRANDE <span class="price">R$ 30,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil com Azeitona</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil com Azeitona (M)', 19.50)" data-name="Pernil com Azeitona (M)">MÉDIO <span class="price">R$ 19,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil com Azeitona (G)', 29.50)" data-name="Pernil com Azeitona (G)">GRANDE <span class="price">R$ 29,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil com Milho</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil com Milho (M)', 19.50)" data-name="Pernil com Milho (M)">MÉDIO <span class="price">R$ 19,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil com Milho (G)', 29.50)" data-name="Pernil com Milho (G)">GRANDE <span class="price">R$ 29,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil com Creme de Palmito</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil com Creme de Palmito (M)', 20.50)" data-name="Pernil com Creme de Palmito (M)">MÉDIO <span class="price">R$ 20,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil com Creme de Palmito (G)', 30.50)" data-name="Pernil com Creme de Palmito (G)">GRANDE <span class="price">R$ 30,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil com Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil com Queijo (M)', 20.50)" data-name="Pernil com Queijo (M)">MÉDIO <span class="price">R$ 20,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil com Queijo (G)', 31.00)" data-name="Pernil com Queijo (G)">GRANDE <span class="price">R$ 31,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil com Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil com Cheddar (M)', 21.00)" data-name="Pernil com Cheddar (M)">MÉDIO <span class="price">R$ 21,00</span></button>
+                <button class="btn-add" onclick="addItem('Pernil com Cheddar (G)', 31.50)" data-name="Pernil com Cheddar (G)">GRANDE <span class="price">R$ 31,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil com Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil com Catupiry Original (M)', 22.00)" data-name="Pernil com Catupiry Original (M)">MÉDIO <span class="price">R$ 22,00</span></button>
+                <button class="btn-add" onclick="addItem('Pernil com Catupiry Original (G)', 33.00)" data-name="Pernil com Catupiry Original (G)">GRANDE <span class="price">R$ 33,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Bacon / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Bacon / Queijo (M)', 22.50)" data-name="Pernil / Bacon / Queijo (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Bacon / Queijo (G)', 34.00)" data-name="Pernil / Bacon / Queijo (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Bacon / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Bacon / Cheddar (M)', 22.50)" data-name="Pernil / Bacon / Cheddar (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Bacon / Cheddar (G)', 34.00)" data-name="Pernil / Bacon / Cheddar (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Bacon / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Bacon / Catupiry Original (M)', 23.50)" data-name="Pernil / Bacon / Catupiry Original (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Bacon / Catupiry Original (G)', 35.00)" data-name="Pernil / Bacon / Catupiry Original (G)">GRANDE <span class="price">R$ 35,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Azeitona / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Azeitona / Queijo (M)', 22.50)" data-name="Pernil / Azeitona / Queijo (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Azeitona / Queijo (G)', 33.50)" data-name="Pernil / Azeitona / Queijo (G)">GRANDE <span class="price">R$ 33,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Azeitona / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Azeitona / Cheddar (M)', 22.50)" data-name="Pernil / Azeitona / Cheddar (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Azeitona / Cheddar (G)', 33.50)" data-name="Pernil / Azeitona / Cheddar (G)">GRANDE <span class="price">R$ 33,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Azeitona / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Azeitona / Catupiry Original (M)', 23.50)" data-name="Pernil / Azeitona / Catupiry Original (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Azeitona / Catupiry Original (G)', 34.50)" data-name="Pernil / Azeitona / Catupiry Original (G)">GRANDE <span class="price">R$ 34,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Milho / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Milho / Queijo (M)', 22.50)" data-name="Pernil / Milho / Queijo (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Milho / Queijo (G)', 34.00)" data-name="Pernil / Milho / Queijo (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Milho / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Milho / Cheddar (M)', 22.50)" data-name="Pernil / Milho / Cheddar (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Milho / Cheddar (G)', 34.00)" data-name="Pernil / Milho / Cheddar (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Milho / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Milho / Catupiry Original (M)', 23.50)" data-name="Pernil / Milho / Catupiry Original (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Milho / Catupiry Original (G)', 35.00)" data-name="Pernil / Milho / Catupiry Original (G)">GRANDE <span class="price">R$ 35,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Creme de Palmito / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Creme de Palmito / Queijo (M)', 23.00)" data-name="Pernil / Creme de Palmito / Queijo (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Creme de Palmito / Queijo (G)', 34.00)" data-name="Pernil / Creme de Palmito / Queijo (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Creme de Palmito / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Creme de Palmito / Cheddar (M)', 23.00)" data-name="Pernil / Creme de Palmito / Cheddar (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Creme de Palmito / Cheddar (G)', 34.00)" data-name="Pernil / Creme de Palmito / Cheddar (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Pernil / Creme de Palmito / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Pernil / Creme de Palmito / Catupiry Original (M)', 24.00)" data-name="Pernil / Creme de Palmito / Catupiry Original (M)">MÉDIO <span class="price">R$ 24,00</span></button>
+                <button class="btn-add" onclick="addItem('Pernil / Creme de Palmito / Catupiry Original (G)', 35.50)" data-name="Pernil / Creme de Palmito / Catupiry Original (G)">GRANDE <span class="price">R$ 35,50</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atum -->
+    <div id="atum" class="tab-content">
+        <h2 class="categoria">Recheios Com Atum</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Deliciosos pastéis de Atum!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Atum</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum (M)', 23.00)" data-name="Atum (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Atum (G)', 34.00)" data-name="Atum (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum com Bacon</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum com Bacon (M)', 23.50)" data-name="Atum com Bacon (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum com Bacon (G)', 34.50)" data-name="Atum com Bacon (G)">GRANDE <span class="price">R$ 34,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum com Azeitona</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum com Azeitona (M)', 23.00)" data-name="Atum com Azeitona (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Atum com Azeitona (G)', 34.00)" data-name="Atum com Azeitona (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum com Milho</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum com Milho (M)', 23.00)" data-name="Atum com Milho (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Atum com Milho (G)', 34.00)" data-name="Atum com Milho (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum com Creme de Palmito</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum com Creme de Palmito (M)', 23.50)" data-name="Atum com Creme de Palmito (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum com Creme de Palmito (G)', 34.50)" data-name="Atum com Creme de Palmito (G)">GRANDE <span class="price">R$ 34,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum com Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum com Queijo (M)', 23.00)" data-name="Atum com Queijo (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Atum com Queijo (G)', 34.50)" data-name="Atum com Queijo (G)">GRANDE <span class="price">R$ 34,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum com Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum com Cheddar (M)', 24.00)" data-name="Atum com Cheddar (M)">MÉDIO <span class="price">R$ 24,00</span></button>
+                <button class="btn-add" onclick="addItem('Atum com Cheddar (G)', 35.50)" data-name="Atum com Cheddar (G)">GRANDE <span class="price">R$ 35,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum com Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum com Catupiry Original (M)', 24.50)" data-name="Atum com Catupiry Original (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum com Catupiry Original (G)', 36.50)" data-name="Atum com Catupiry Original (G)">GRANDE <span class="price">R$ 36,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Bacon / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Bacon / Queijo (M)', 23.50)" data-name="Atum / Bacon / Queijo (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Bacon / Queijo (G)', 35.00)" data-name="Atum / Bacon / Queijo (G)">GRANDE <span class="price">R$ 35,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Bacon / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Bacon / Cheddar (M)', 24.50)" data-name="Atum / Bacon / Cheddar (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Bacon / Cheddar (G)', 36.00)" data-name="Atum / Bacon / Cheddar (G)">GRANDE <span class="price">R$ 36,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Bacon / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Bacon / Catupiry Original (M)', 25.50)" data-name="Atum / Bacon / Catupiry Original (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Bacon / Catupiry Original (G)', 37.50)" data-name="Atum / Bacon / Catupiry Original (G)">GRANDE <span class="price">R$ 37,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Azeitona / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Azeitona / Queijo (M)', 23.50)" data-name="Atum / Azeitona / Queijo (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Azeitona / Queijo (G)', 35.00)" data-name="Atum / Azeitona / Queijo (G)">GRANDE <span class="price">R$ 35,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Azeitona / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Azeitona / Cheddar (M)', 24.50)" data-name="Atum / Azeitona / Cheddar (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Azeitona / Cheddar (G)', 36.00)" data-name="Atum / Azeitona / Cheddar (G)">GRANDE <span class="price">R$ 36,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Azeitona / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Azeitona / Catupiry Original (M)', 25.00)" data-name="Atum / Azeitona / Catupiry Original (M)">MÉDIO <span class="price">R$ 25,00</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Azeitona / Catupiry Original (G)', 37.50)" data-name="Atum / Azeitona / Catupiry Original (G)">GRANDE <span class="price">R$ 37,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Milho / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Milho / Queijo (M)', 22.50)" data-name="Atum / Milho / Queijo (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Milho / Queijo (G)', 34.00)" data-name="Atum / Milho / Queijo (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Milho / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Milho / Cheddar (M)', 23.50)" data-name="Atum / Milho / Cheddar (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Milho / Cheddar (G)', 35.00)" data-name="Atum / Milho / Cheddar (G)">GRANDE <span class="price">R$ 35,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Milho / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Milho / Catupiry Original (M)', 24.50)" data-name="Atum / Milho / Catupiry Original (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Milho / Catupiry Original (G)', 36.50)" data-name="Atum / Milho / Catupiry Original (G)">GRANDE <span class="price">R$ 36,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Creme de Palmito / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Creme de Palmito / Queijo (M)', 21.50)" data-name="Atum / Creme de Palmito / Queijo (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Creme de Palmito / Queijo (G)', 35.50)" data-name="Atum / Creme de Palmito / Queijo (G)">GRANDE <span class="price">R$ 35,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Creme de Palmito / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Creme de Palmito / Cheddar (M)', 22.00)" data-name="Atum / Creme de Palmito / Cheddar (M)">MÉDIO <span class="price">R$ 22,00</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Creme de Palmito / Cheddar (G)', 36.50)" data-name="Atum / Creme de Palmito / Cheddar (G)">GRANDE <span class="price">R$ 36,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Atum / Creme de Palmito / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Atum / Creme de Palmito / Catupiry Original (M)', 23.00)" data-name="Atum / Creme de Palmito / Catupiry Original (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Atum / Creme de Palmito / Catupiry Original (G)', 37.50)" data-name="Atum / Creme de Palmito / Catupiry Original (G)">GRANDE <span class="price">R$ 37,50</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carne Seca -->
+    <div id="carne-seca" class="tab-content">
+        <h2 class="categoria">Recheios Com Carne Seca</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Deliciosos pastéis de Carne Seca!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca (M)', 21.00)" data-name="Carne Seca (M)">MÉDIO <span class="price">R$ 21,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca (G)', 31.00)" data-name="Carne Seca (G)">GRANDE <span class="price">R$ 31,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca com Bacon</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca com Bacon (M)', 22.00)" data-name="Carne Seca com Bacon (M)">MÉDIO <span class="price">R$ 22,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca com Bacon (G)', 32.00)" data-name="Carne Seca com Bacon (G)">GRANDE <span class="price">R$ 32,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca com Azeitona</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca com Azeitona (M)', 21.00)" data-name="Carne Seca com Azeitona (M)">MÉDIO <span class="price">R$ 21,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca com Azeitona (G)', 31.00)" data-name="Carne Seca com Azeitona (G)">GRANDE <span class="price">R$ 31,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca com Milho</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca com Milho (M)', 21.00)" data-name="Carne Seca com Milho (M)">MÉDIO <span class="price">R$ 21,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca com Milho (G)', 31.00)" data-name="Carne Seca com Milho (G)">GRANDE <span class="price">R$ 31,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca com Creme de Palmito</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca com Creme de Palmito (M)', 21.50)" data-name="Carne Seca com Creme de Palmito (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca com Creme de Palmito (G)', 31.50)" data-name="Carne Seca com Creme de Palmito (G)">GRANDE <span class="price">R$ 31,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca com Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca com Queijo (M)', 21.50)" data-name="Carne Seca com Queijo (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca com Queijo (G)', 32.00)" data-name="Carne Seca com Queijo (G)">GRANDE <span class="price">R$ 32,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca com Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca com Cheddar (M)', 23.00)" data-name="Carne Seca com Cheddar (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca com Cheddar (G)', 33.00)" data-name="Carne Seca com Cheddar (G)">GRANDE <span class="price">R$ 33,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca com Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca com Catupiry Original (M)', 23.50)" data-name="Carne Seca com Catupiry Original (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca com Catupiry Original (G)', 34.00)" data-name="Carne Seca com Catupiry Original (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Bacon / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Bacon / Queijo (M)', 23.00)" data-name="Carne Seca / Bacon / Queijo (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Bacon / Queijo (G)', 33.50)" data-name="Carne Seca / Bacon / Queijo (G)">GRANDE <span class="price">R$ 33,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Bacon / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Bacon / Cheddar (M)', 23.50)" data-name="Carne Seca / Bacon / Cheddar (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Bacon / Cheddar (G)', 34.50)" data-name="Carne Seca / Bacon / Cheddar (G)">GRANDE <span class="price">R$ 34,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Bacon / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Bacon / Catupiry Original (M)', 24.50)" data-name="Carne Seca / Bacon / Catupiry Original (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Bacon / Catupiry Original (G)', 35.50)" data-name="Carne Seca / Bacon / Catupiry Original (G)">GRANDE <span class="price">R$ 35,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Azeitona / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Azeitona / Queijo (M)', 23.00)" data-name="Carne Seca / Azeitona / Queijo (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Azeitona / Queijo (G)', 33.00)" data-name="Carne Seca / Azeitona / Queijo (G)">GRANDE <span class="price">R$ 33,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Azeitona / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Azeitona / Cheddar (M)', 23.50)" data-name="Carne Seca / Azeitona / Cheddar (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Azeitona / Cheddar (G)', 34.00)" data-name="Carne Seca / Azeitona / Cheddar (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Azeitona / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Azeitona / Catupiry Original (M)', 24.00)" data-name="Carne Seca / Azeitona / Catupiry Original (M)">MÉDIO <span class="price">R$ 24,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Azeitona / Catupiry Original (G)', 35.00)" data-name="Carne Seca / Azeitona / Catupiry Original (G)">GRANDE <span class="price">R$ 35,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Milho / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Milho / Queijo (M)', 23.00)" data-name="Carne Seca / Milho / Queijo (M)">MÉDIO <span class="price">R$ 23,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Milho / Queijo (G)', 33.50)" data-name="Carne Seca / Milho / Queijo (G)">GRANDE <span class="price">R$ 33,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Milho / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Milho / Cheddar (M)', 23.50)" data-name="Carne Seca / Milho / Cheddar (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Milho / Cheddar (G)', 34.50)" data-name="Carne Seca / Milho / Cheddar (G)">GRANDE <span class="price">R$ 34,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Milho / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Milho / Catupiry Original (M)', 24.00)" data-name="Carne Seca / Milho / Catupiry Original (M)">MÉDIO <span class="price">R$ 24,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Milho / Catupiry Original (G)', 35.50)" data-name="Carne Seca / Milho / Catupiry Original (G)">GRANDE <span class="price">R$ 35,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Creme de Palmito / Queijo</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Creme de Palmito / Queijo (M)', 24.00)" data-name="Carne Seca / Creme de Palmito / Queijo (M)">MÉDIO <span class="price">R$ 24,00</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Creme de Palmito / Queijo (G)', 32.00)" data-name="Carne Seca / Creme de Palmito / Queijo (G)">GRANDE <span class="price">R$ 32,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Creme de Palmito / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Creme de Palmito / Cheddar (M)', 24.50)" data-name="Carne Seca / Creme de Palmito / Cheddar (M)">MÉDIO <span class="price">R$ 24,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Creme de Palmito / Cheddar (G)', 33.00)" data-name="Carne Seca / Creme de Palmito / Cheddar (G)">GRANDE <span class="price">R$ 33,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Carne Seca / Creme de Palmito / Catupiry Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Carne Seca / Creme de Palmito / Catupiry Original (M)', 25.50)" data-name="Carne Seca / Creme de Palmito / Catupiry Original (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Carne Seca / Creme de Palmito / Catupiry Original (G)', 34.00)" data-name="Carne Seca / Creme de Palmito / Catupiry Original (G)">GRANDE <span class="price">R$ 34,00</span></button>
+            </div>
+        </div>
+    </div>
+
+<!-- Doces Clássicos -->
+    <div id="doces-classicos" class="tab-content">
+        <h2 class="categoria">Pastéis Doces (Clássicos)</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Deliciosas opções de Doces Clássicos!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Banana / Doce de Leite / Mussarela</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Banana / Doce de Leite / Mussarela (M)', 16.00)" data-name="Banana / Doce de Leite / Mussarela (M)">MÉDIO <span class="price">R$ 16,00</span></button>
+                <button class="btn-add" onclick="addItem('Banana / Doce de Leite / Mussarela (G)', 23.00)" data-name="Banana / Doce de Leite / Mussarela (G)">GRANDE <span class="price">R$ 23,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Mesclado</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Mesclado (M)', 16.50)" data-name="Mesclado (M)">MÉDIO <span class="price">R$ 16,50</span></button>
+                <button class="btn-add" onclick="addItem('Mesclado (G)', 24.50)" data-name="Mesclado (G)">GRANDE <span class="price">R$ 24,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Chocolate com Confete</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Chocolate com Confete (M)', 18.50)" data-name="Chocolate com Confete (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Chocolate com Confete (G)', 27.50)" data-name="Chocolate com Confete (G)">GRANDE <span class="price">R$ 27,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Charge</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Charge (M)', 16.50)" data-name="Charge (M)">MÉDIO <span class="price">R$ 16,50</span></button>
+                <button class="btn-add" onclick="addItem('Charge (G)', 25.00)" data-name="Charge (G)">GRANDE <span class="price">R$ 25,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Sonho de Valsa Chocolate ao Leite</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate ao Leite (M)', 18.50)" data-name="Sonho de Valsa Chocolate ao Leite (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate ao Leite (G)', 28.00)" data-name="Sonho de Valsa Chocolate ao Leite (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Sonho de Valsa Chocolate Branco</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate Branco (M)', 17.50)" data-name="Sonho de Valsa Chocolate Branco (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate Branco (G)', 26.50)" data-name="Sonho de Valsa Chocolate Branco (G)">GRANDE <span class="price">R$ 26,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Sonho de Valsa Chocolate Mesclado</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate Mesclado (M)', 18.00)" data-name="Sonho de Valsa Chocolate Mesclado (M)">MÉDIO <span class="price">R$ 18,00</span></button>
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate Mesclado (G)', 27.50)" data-name="Sonho de Valsa Chocolate Mesclado (G)">GRANDE <span class="price">R$ 27,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Ouro Branco Chocolate ao Leite</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate ao Leite (M)', 18.50)" data-name="Ouro Branco Chocolate ao Leite (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate ao Leite (G)', 28.00)" data-name="Ouro Branco Chocolate ao Leite (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Ouro Branco Chocolate Branco</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate Branco (M)', 17.50)" data-name="Ouro Branco Chocolate Branco (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate Branco (G)', 26.50)" data-name="Ouro Branco Chocolate Branco (G)">GRANDE <span class="price">R$ 26,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Ouro Branco Chocolate Mesclado</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate Mesclado (M)', 18.50)" data-name="Ouro Branco Chocolate Mesclado (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate Mesclado (G)', 27.50)" data-name="Ouro Branco Chocolate Mesclado (G)">GRANDE <span class="price">R$ 27,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Prestígio (Choc. ao Leite / Flocos de Coco)</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Prestígio (Choc. ao Leite / Flocos de Coco) (M)', 18.50)" data-name="Prestígio (Choc. ao Leite / Flocos de Coco) (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Prestígio (Choc. ao Leite / Flocos de Coco) (G)', 28.00)" data-name="Prestígio (Choc. ao Leite / Flocos de Coco) (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Prestígio (Choc. Branco / Flocos de Coco)</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Prestígio (Choc. Branco / Flocos de Coco) (M)', 17.50)" data-name="Prestígio (Choc. Branco / Flocos de Coco) (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Prestígio (Choc. Branco / Flocos de Coco) (G)', 26.50)" data-name="Prestígio (Choc. Branco / Flocos de Coco) (G)">GRANDE <span class="price">R$ 26,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Floresta Negra (Flocos de Coco e Cerejas)</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Floresta Negra (Flocos de Coco e Cerejas) (M)', 19.00)" data-name="Floresta Negra (Flocos de Coco e Cerejas) (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Floresta Negra (Flocos de Coco e Cerejas) (G)', 28.50)" data-name="Floresta Negra (Flocos de Coco e Cerejas) (G)">GRANDE <span class="price">R$ 28,50</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doces Especiais -->
+    <div id="doces-especiais" class="tab-content">
+        <h2 class="categoria">Pastéis Doces (Morango e Especiais)</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Deliciosas opções de Doces Especiais!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original com Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original com Morango (M)', 25.50)" data-name="Leite Ninho Original com Morango (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original com Morango (G)', 37.00)" data-name="Leite Ninho Original com Morango (G)">GRANDE <span class="price">R$ 37,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho com Nutella e Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho com Nutella e Morango (M)', 27.50)" data-name="Leite Ninho com Nutella e Morango (M)">MÉDIO <span class="price">R$ 27,50</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho com Nutella e Morango (G)', 41.50)" data-name="Leite Ninho com Nutella e Morango (G)">GRANDE <span class="price">R$ 41,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Nutella com Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Nutella com Morango (M)', 27.00)" data-name="Nutella com Morango (M)">MÉDIO <span class="price">R$ 27,00</span></button>
+                <button class="btn-add" onclick="addItem('Nutella com Morango (G)', 38.50)" data-name="Nutella com Morango (G)">GRANDE <span class="price">R$ 38,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Chocolate ao Leite com Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Chocolate ao Leite com Morango (M)', 21.50)" data-name="Chocolate ao Leite com Morango (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Chocolate ao Leite com Morango (G)', 32.50)" data-name="Chocolate ao Leite com Morango (G)">GRANDE <span class="price">R$ 32,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Chocolate Branco com Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Chocolate Branco com Morango (M)', 20.00)" data-name="Chocolate Branco com Morango (M)">MÉDIO <span class="price">R$ 20,00</span></button>
+                <button class="btn-add" onclick="addItem('Chocolate Branco com Morango (G)', 30.00)" data-name="Chocolate Branco com Morango (G)">GRANDE <span class="price">R$ 30,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Mesclado com Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Mesclado com Morango (M)', 20.50)" data-name="Mesclado com Morango (M)">MÉDIO <span class="price">R$ 20,50</span></button>
+                <button class="btn-add" onclick="addItem('Mesclado com Morango (G)', 29.00)" data-name="Mesclado com Morango (G)">GRANDE <span class="price">R$ 29,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Chocolate com Confete e Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Chocolate com Confete e Morango (M)', 22.50)" data-name="Chocolate com Confete e Morango (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Chocolate com Confete e Morango (G)', 32.00)" data-name="Chocolate com Confete e Morango (G)">GRANDE <span class="price">R$ 32,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original (M)', 21.50)" data-name="Leite Ninho Original (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original (G)', 32.50)" data-name="Leite Ninho Original (G)">GRANDE <span class="price">R$ 32,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Nutella Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Nutella Original (M)', 23.50)" data-name="Nutella Original (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Nutella Original (G)', 34.50)" data-name="Nutella Original (G)">GRANDE <span class="price">R$ 34,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho com Nutella</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho com Nutella (M)', 24.00)" data-name="Leite Ninho com Nutella (M)">MÉDIO <span class="price">R$ 24,00</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho com Nutella (G)', 35.50)" data-name="Leite Ninho com Nutella (G)">GRANDE <span class="price">R$ 35,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original + Kinder Bueno White</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Kinder Bueno White (M)', 29.00)" data-name="Leite Ninho Original + Kinder Bueno White (M)">MÉDIO <span class="price">R$ 29,00</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Kinder Bueno White (G)', 43.00)" data-name="Leite Ninho Original + Kinder Bueno White (G)">GRANDE <span class="price">R$ 43,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original + Nutella + Kinder Bueno White</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Nutella + Kinder Bueno White (M)', 31.00)" data-name="Leite Ninho Original + Nutella + Kinder Bueno White (M)">MÉDIO <span class="price">R$ 31,00</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Nutella + Kinder Bueno White (G)', 45.00)" data-name="Leite Ninho Original + Nutella + Kinder Bueno White (G)">GRANDE <span class="price">R$ 45,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Nutella + Kinder Bueno White</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Nutella + Kinder Bueno White (M)', 28.00)" data-name="Nutella + Kinder Bueno White (M)">MÉDIO <span class="price">R$ 28,00</span></button>
+                <button class="btn-add" onclick="addItem('Nutella + Kinder Bueno White (G)', 41.00)" data-name="Nutella + Kinder Bueno White (G)">GRANDE <span class="price">R$ 41,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original + Ferrero Rocher</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Ferrero Rocher (M)', 31.00)" data-name="Leite Ninho Original + Ferrero Rocher (M)">MÉDIO <span class="price">R$ 31,00</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Ferrero Rocher (G)', 45.00)" data-name="Leite Ninho Original + Ferrero Rocher (G)">GRANDE <span class="price">R$ 45,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original + Nutella + Ferrero Rocher</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Nutella + Ferrero Rocher (M)', 33.00)" data-name="Leite Ninho Original + Nutella + Ferrero Rocher (M)">MÉDIO <span class="price">R$ 33,00</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Nutella + Ferrero Rocher (G)', 48.00)" data-name="Leite Ninho Original + Nutella + Ferrero Rocher (G)">GRANDE <span class="price">R$ 48,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Nutella + Ferrero Rocher</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Nutella + Ferrero Rocher (M)', 30.00)" data-name="Nutella + Ferrero Rocher (M)">MÉDIO <span class="price">R$ 30,00</span></button>
+                <button class="btn-add" onclick="addItem('Nutella + Ferrero Rocher (G)', 43.00)" data-name="Nutella + Ferrero Rocher (G)">GRANDE <span class="price">R$ 43,00</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acréscimos Template -->
+    <div id="acrescimos-template" style="display:none;">
+        <h2 class="categoria">Acréscimos (Adicionais por tamanho)</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Turbine seu pastel!</p>
+        
+
+        <div class="item">
+            <div class="item-info"><h3>Molho Barbecue / Alho Frito / Cebola Roxa</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Add: Molho Barbecue / Alho Frito / Cebola Roxa (M)', 1.00)" data-name="Add: Molho Barbecue / Alho Frito / Cebola Roxa (M)">MÉDIO <span class="price">R$ 1,00</span></button>
+                <button class="btn-add" onclick="addItem('Add: Molho Barbecue / Alho Frito / Cebola Roxa (G)', 1.50)" data-name="Add: Molho Barbecue / Alho Frito / Cebola Roxa (G)">GRANDE <span class="price">R$ 1,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Batata Palha / Nozes (Pastel Doce)</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Add: Batata Palha / Nozes (M)', 1.50)" data-name="Add: Batata Palha / Nozes (M)">MÉDIO <span class="price">R$ 1,50</span></button>
+                <button class="btn-add" onclick="addItem('Add: Batata Palha / Nozes (G)', 2.00)" data-name="Add: Batata Palha / Nozes (G)">GRANDE <span class="price">R$ 2,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Milho / Azeitona</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Add: Milho / Azeitona (M)', 2.50)" data-name="Add: Milho / Azeitona (M)">MÉDIO <span class="price">R$ 2,50</span></button>
+                <button class="btn-add" onclick="addItem('Add: Milho / Azeitona (G)', 3.50)" data-name="Add: Milho / Azeitona (G)">GRANDE <span class="price">R$ 3,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Bacon / Brócolis / Carne</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Add: Bacon / Brócolis / Carne (M)', 3.00)" data-name="Add: Bacon / Brócolis / Carne (M)">MÉDIO <span class="price">R$ 3,00</span></button>
+                <button class="btn-add" onclick="addItem('Add: Bacon / Brócolis / Carne (G)', 4.00)" data-name="Add: Bacon / Brócolis / Carne (G)">GRANDE <span class="price">R$ 4,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Frango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Add: Frango (M)', 3.50)" data-name="Add: Frango (M)">MÉDIO <span class="price">R$ 3,50</span></button>
+                <button class="btn-add" onclick="addItem('Add: Frango (G)', 4.50)" data-name="Add: Frango (G)">GRANDE <span class="price">R$ 4,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Creme de Palmito / Mussarela / Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Add: Cr. Palmito / Mussarela / Morango (M)', 4.00)" data-name="Add: Cr. Palmito / Mussarela / Morango (M)">MÉDIO <span class="price">R$ 4,00</span></button>
+                <button class="btn-add" onclick="addItem('Add: Cr. Palmito / Mussarela / Morango (G)', 5.00)" data-name="Add: Cr. Palmito / Mussarela / Morango (G)">GRANDE <span class="price">R$ 5,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Catupiry Original / Cheddar</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Add: Catupiry Original / Cheddar (M)', 5.00)" data-name="Add: Catupiry Original / Cheddar (M)">MÉDIO <span class="price">R$ 5,00</span></button>
+                <button class="btn-add" onclick="addItem('Add: Catupiry Original / Cheddar (G)', 6.00)" data-name="Add: Catupiry Original / Cheddar (G)">GRANDE <span class="price">R$ 6,00</span></button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Botão Flutuante do Carrinho -->
+<div class="cart-float" onclick="toggleCart()">
+    🛒 <span id="cart-count">0</span>
+</div>
+
+<!-- Modal do Carrinho -->
+<div class="modal-overlay" id="cart-modal">
+    <div class="modal-cart">
+        <div class="cart-header">
+            <h2>Seu Pedido</h2>
+            <button class="btn-close" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- Itens serão adicionados aqui via JS -->
+            <p style="text-align: center; color: #777; margin-top: 20px;">Seu carrinho está vazio.</p>
+        </div>
+
+        <!-- Opções de Entrega -->
+        <div class="order-type">
+            <label><input type="radio" name="orderType" value="retirada" checked onclick="toggleDelivery()"> Retirada</label>
+            <label><input type="radio" name="orderType" value="entrega" onclick="toggleDelivery()"> Entrega (+ R$ 5,00)</label>
+        </div>
+
+        <div id="delivery-info" style="display:none; margin-bottom: 15px;">
+            <input type="text" id="client-name" placeholder="Seu Nome" class="input-field">
+            <input type="text" id="client-street" placeholder="Nome da Rua" class="input-field">
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="client-number" placeholder="Número" class="input-field" style="width: 30%;">
+                <input type="text" id="client-neighborhood" placeholder="Bairro" class="input-field" style="flex-grow:1;">
+            </div>
+            <input type="text" id="client-complement" placeholder="Complemento / Ponto de Referência" class="input-field">
+        </div>
+
+        <!-- Opções de Pagamento -->
+        <div class="payment-method" style="margin-bottom: 15px;">
+            <label style="display:block; font-weight:bold; margin-bottom:5px;">Forma de Pagamento:</label>
+            <div style="display:flex; gap: 15px; flex-wrap: wrap;">
+                <label><input type="radio" name="paymentMethod" value="Cartão" checked onclick="togglePayment()"> Cartão</label>
+                <label><input type="radio" name="paymentMethod" value="Dinheiro" onclick="togglePayment()"> Dinheiro</label>
+                <label><input type="radio" name="paymentMethod" value="Pix" onclick="togglePayment()"> Pix</label>
+            </div>
+        </div>
+
+        <div id="payment-change" style="display:none; margin-bottom: 15px;">
+            <label for="change-for" style="font-size: 0.9em;">Troco para quanto?</label>
+            <input type="text" id="change-for" placeholder="Ex: 50,00" class="input-field">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label for="order-obs" style="display:block; font-weight:bold; margin-bottom:5px;">Observações:</label>
+            <textarea id="order-obs" class="input-field" placeholder="Ex: Sem cebola, capricha no molho, etc." rows="3" style="resize: vertical;"></textarea>
+        </div>
+
+        <div class="cart-total">
+            Total: R$ <span id="cart-total">0,00</span>
+        </div>
+        <button class="btn-whatsapp" onclick="sendWhatsApp()">Finalizar no WhatsApp</button>
+    </div>
+</div>
+
+<!-- Toast Notification Container -->
+<div id="toast" class="toast">Item adicionado ao carrinho!</div>
+
+<!-- Modal de Agradecimento -->
+<div id="success-modal-overlay" class="modal-overlay" style="z-index: 4000;">
+    <div class="modal-success">
+        <div style="font-size: 60px; margin-bottom: 15px;">🙏</div>
+        <div class="success-message">PASTEIS DO PAPAI DIGO AGRADECE SUA PREFERENCIA!
+DEUS ABENÇOE!!</div>
+        <button class="btn-success-close" onclick="finishOrder()">AMÉM!</button>
+    </div>
+</div>
+
+<!-- Modal Loja Fechada -->
+<div id="closed-modal-overlay" class="modal-overlay" style="z-index: 5000; display: none;">
+    <div class="modal-success" style="border-color: #d32f2f; background: white;">
+        <div style="font-size: 60px; margin-bottom: 15px;">🔒</div>
+        <div class="success-message" style="color: #d32f2f;">HOJE É DOMINGO!<br>ESTAMOS FECHADOS.</div>
+        <div style="font-size: 16px; color: #666; margin-bottom: 20px; font-weight: bold;">O atendimento retorna amanhã!</div>
+        <button class="btn-success-close" onclick="closeClosedModal()" style="background-color: #d32f2f; box-shadow: 0 4px 0 #b71c1c;">VER CARDÁPIO</button>
+    </div>
+</div>
+
+<script>
+    // Sistema de Abas
+    function openTab(evt, tabName) {
+        var i, tabContent, tabBtn;
+        
+        // Esconde todos os conteúdos
+        tabContent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabContent.length; i++) {
+            tabContent[i].style.display = "none";
+            tabContent[i].classList.remove("active");
+        }
+        
+        // Remove a classe active de todos os botões
+        tabBtn = document.getElementsByClassName("tab-btn");
+        for (i = 0; i < tabBtn.length; i++) {
+            tabBtn[i].className = tabBtn[i].className.replace(" active", "");
+        }
+        
+        // Mostra o conteúdo atual e adiciona classe active ao botão
+        document.getElementById(tabName).style.display = "block";
+        setTimeout(() => document.getElementById(tabName).classList.add("active"), 10);
+        evt.currentTarget.className += " active";
+        
+        // Scroll para o topo suavemente
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Lógica Monte o Seu
+    function updateMonteSeuCount() {
+        const checkboxes = document.querySelectorAll('input[name="recheio"]:checked');
+        const count = checkboxes.length;
+        document.getElementById('monte-seu-count').textContent = count + '/5';
+
+        const allCheckboxes = document.querySelectorAll('input[name="recheio"]');
+        if (count >= 5) {
+            allCheckboxes.forEach(cb => {
+                if (!cb.checked) cb.disabled = true;
+            });
+        } else {
+            allCheckboxes.forEach(cb => cb.disabled = false);
+        }
+    }
+
+    function addMonteSeuItem() {
+        const checkboxes = document.querySelectorAll('input[name="recheio"]:checked');
+        if (checkboxes.length === 0) {
+            alert('Por favor, selecione pelo menos 1 recheio!');
+            return;
+        }
+        
+        const selectedFillings = Array.from(checkboxes).map(cb => cb.value).join(', ');
+        const name = `Pastel Montado (25cm) + Pepsi + Bombom\n[${selectedFillings}]`;
+        const price = 45.00; // Preço fixo estimado
+        
+        addItem(name, price);
+        
+        // Limpar seleção
+        checkboxes.forEach(cb => cb.checked = false);
+        updateMonteSeuCount();
+    }
+
+    // Inicialização do carrinho
+    let currentWhatsAppUrl = '';
+    let cart = [];
+
+    function addItem(name, price) {
+        // Verifica se o item já existe no carrinho
+        const existingItemIndex = cart.findIndex(item => item.name === name);
+        
+        if (existingItemIndex !== -1) {
+            // Se existe, aumenta a quantidade
+            cart[existingItemIndex].quantity += 1;
+            showToast('Mais uma unidade de ' + name + ' adicionada!');
+        } else {
+            // Se não existe, adiciona novo com quantidade 1
+            cart.push({ name, price, quantity: 1 });
+            showToast(name + ' adicionado ao carrinho!');
+        }
+        updateCart();
+    }
+
+    function showToast(message) {
+        var toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.className = "toast show";
+        setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+    }
+
+    function changeQuantity(index, delta) {
+        if (cart[index].quantity + delta <= 0) {
+            removeItem(index);
+        } else {
+            cart[index].quantity += delta;
+            updateCart();
+        }
+    }
+
+    function removeItem(index) {
+        cart.splice(index, 1);
+        updateCart();
+    }
+
+    function toggleDelivery() {
+        const deliveryInfo = document.getElementById('delivery-info');
+        // Check if elements exist to avoid errors on init
+        if (!deliveryInfo) return;
+        
+        const orderType = document.querySelector('input[name="orderType"]:checked');
+        const isDelivery = orderType && orderType.value === 'entrega';
+        
+        deliveryInfo.style.display = isDelivery ? 'block' : 'none';
+        updateCart();
+    }
+
+    function togglePayment() {
+        const paymentChange = document.getElementById('payment-change');
+        if (!paymentChange) return;
+
+        const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked');
+        const isCash = paymentMethod && paymentMethod.value === 'Dinheiro';
+
+        paymentChange.style.display = isCash ? 'block' : 'none';
+    }
+
+    function changeQtyByName(name, delta) {
+        const item = cart.find(i => i.name === name);
+        if (item) {
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                cart = cart.filter(i => i.name !== name);
+            }
+        }
+        updateCart();
+    }
+
+    function renderProductControls() {
+        const buttons = document.querySelectorAll('button[data-name]');
+        buttons.forEach(btn => {
+            const name = btn.getAttribute('data-name');
+            const item = cart.find(i => i.name === name);
+            const qty = item ? item.quantity : 0;
+            
+            let selector = btn.nextElementSibling;
+            let hasSelector = selector && selector.classList.contains('qty-selector');
+            
+            if (qty > 0) {
+                if (!hasSelector) {
+                    selector = document.createElement('div');
+                    selector.className = 'qty-selector';
+                    selector.innerHTML = `
+                        <button class="qty-btn" onclick="changeQtyByName('${name}', -1)">-</button>
+                        <span class="qty-display">${qty}</span>
+                        <button class="qty-btn" onclick="changeQtyByName('${name}', 1)">+</button>
+                    `;
+                    btn.parentNode.insertBefore(selector, btn.nextSibling);
+                } else {
+                    selector.querySelector('.qty-display').textContent = qty;
+                }
+                btn.classList.add('hidden');
+            } else {
+                if (hasSelector) {
+                    selector.remove();
+                }
+                btn.classList.remove('hidden');
+            }
+        });
+    }
+
+    function updateCart() {
+        const cartItems = document.getElementById('cart-items');
+        const cartTotal = document.getElementById('cart-total');
+        const cartCount = document.getElementById('cart-count');
+        
+        // Safety check
+        if (!cartItems || !cartTotal || !cartCount) return;
+
+        const orderType = document.querySelector('input[name="orderType"]:checked');
+        const isDelivery = orderType && orderType.value === 'entrega';
+
+        // Conta o total de itens somando as quantidades
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        cartCount.textContent = totalItems;
+
+        renderProductControls();
+
+        if (cart.length === 0) {
+            cartItems.innerHTML = '<p style="text-align: center; color: #777; margin-top: 20px;">Seu carrinho está vazio.</p>';
+            cartTotal.textContent = '0,00';
+            return;
+        }
+
+        let total = 0;
+        let html = '';
+
+        cart.forEach((item, index) => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            html += `
+                <div class="cart-item">
+                    <div style="flex-grow:1;">
+                        <span style="font-weight:600;">${item.name}</span>
+                        <div style="font-size:0.9em; color:#666; margin-top:4px;">
+                            R$ ${item.price.toFixed(2).replace('.', ',')} unid.
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="display:flex; align-items:center; border:1px solid #ddd; border-radius:5px;">
+                            <button onclick="changeQuantity(${index}, -1)" style="border:none; background:#f0f0f0; padding:5px 10px; cursor:pointer; border-radius:5px 0 0 5px;">-</button>
+                            <span style="padding:0 10px; font-weight:bold;">${item.quantity}</span>
+                            <button onclick="changeQuantity(${index}, 1)" style="border:none; background:#f0f0f0; padding:5px 10px; cursor:pointer; border-radius:0 5px 5px 0;">+</button>
+                        </div>
+                        <span style="font-weight:bold; min-width:70px; text-align:right;">R$ ${itemTotal.toFixed(2).replace('.', ',')}</span>
+                        <span class="remove-item" onclick="removeItem(${index})">&times;</span>
+                    </div>
+                </div>
+            `;
+        });
+
+        if (isDelivery) {
+            total += 5.00;
+            html += `
+                <div class="cart-item" style="border-top: 1px dashed #ddd; background-color: #f0f8ff; margin-top: 10px; border-radius: 5px; padding: 10px;">
+                    <span style="font-weight:bold; color:#0056b3;">Taxa de Entrega</span>
+                    <div>
+                        <span style="font-weight:bold; color:#0056b3;">R$ 5,00</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        cartItems.innerHTML = html;
+        cartTotal.textContent = total.toFixed(2).replace('.', ',');
+    }
+
+    function toggleCart() {
+        const modal = document.getElementById('cart-modal');
+        if (modal.style.display === 'flex') {
+            modal.style.display = 'none';
+        } else {
+            modal.style.display = 'flex';
+        }
+    }
+
+    function finishOrder() {
+        if (currentWhatsAppUrl) {
+            window.open(currentWhatsAppUrl, '_blank');
+        }
+        document.getElementById('success-modal-overlay').style.display = 'none';
+        toggleCart(); // Fecha o modal do carrinho também
+    }
+
+    function sendWhatsApp() {
+        if (new Date().getDay() === 0) {
+            alert("Estamos fechados hoje (Domingo)!");
+            return;
+        }
+
+        if (cart.length === 0) {
+            alert('Seu carrinho está vazio!');
+            return;
+        }
+
+        const orderType = document.querySelector('input[name="orderType"]:checked');
+        const isDelivery = orderType && orderType.value === 'entrega';
+        
+        let message = "Olá! Gostaria de fazer um pedido:\n\n";
+        let total = 0;
+
+        cart.forEach(item => {
+            message += `- ${item.quantity}x ${item.name}: R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}\n`;
+            total += item.price * item.quantity;
+        });
+
+        if (isDelivery) {
+            const name = document.getElementById('client-name').value.trim();
+            const street = document.getElementById('client-street').value.trim();
+            const number = document.getElementById('client-number').value.trim();
+            const neighborhood = document.getElementById('client-neighborhood').value.trim();
+            const complement = document.getElementById('client-complement').value.trim();
+
+            if (!name || !street || !number || !neighborhood) {
+                alert('Por favor, preencha todos os campos obrigatórios para entrega:\n- Nome\n- Rua\n- Número\n- Bairro');
+                return;
+            }
+
+            total += 5.00;
+            message += `\n- Taxa de Entrega: R$ 5,00\n`;
+            message += `\n*Total com Entrega: R$ ${total.toFixed(2).replace('.', ',')}*\n\n`;
+            
+            message += `*DADOS PARA ENTREGA:*\n`;
+            message += `Nome: ${name}\n`;
+            message += `Endereço: ${street}, ${number} - ${neighborhood}\n`;
+            if (complement) message += `Complemento: ${complement}\n`;
+            
+        } else {
+            message += `\n*Total (Retirada): R$ ${total.toFixed(2).replace('.', ',')}*\n\n`;
+            message += `*Vou retirar no local.*\n`;
+        }
+
+        const obs = document.getElementById('order-obs').value.trim();
+        if (obs) {
+            message += `\n*OBSERVAÇÕES:*\n${obs}\n`;
+        }
+
+        // Payment Info
+        const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+        message += `\n*FORMA DE PAGAMENTO:* ${paymentMethod}\n`;
+        
+        if (paymentMethod === 'Dinheiro') {
+             const changeFor = document.getElementById('change-for').value.trim();
+             if (changeFor) {
+                 message += `Troco para: ${changeFor}\n`;
+             } else {
+                 message += `Não precisa de troco.\n`;
+             }
+        }
+
+        // Substitua pelo número de telefone do estabelecimento
+        const phoneNumber = "5519991194979"
+        const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+        
+        currentWhatsAppUrl = url;
+        document.getElementById('success-modal-overlay').style.display = 'flex';
+    }
+
+    // Fechar modal ao clicar fora dele
+    document.getElementById('cart-modal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            toggleCart();
+        }
+    });
+
+    // Sistema de Funcionamento (Domingo Fechado)
+    function checkOperatingStatus() {
+        const now = new Date();
+        const dayOfWeek = now.getDay(); // 0 = Domingo
+        
+        if (dayOfWeek === 0) {
+            document.getElementById('closed-modal-overlay').style.display = 'flex';
+            const whatsappBtn = document.querySelector('.btn-whatsapp');
+            if (whatsappBtn) {
+                whatsappBtn.disabled = true;
+                whatsappBtn.textContent = "FECHADO (DOMINGO)";
+                whatsappBtn.style.backgroundColor = "#999";
+                whatsappBtn.style.cursor = "not-allowed";
+                whatsappBtn.onclick = (e) => { e.preventDefault(); alert('Estamos fechados hoje (Domingo)!'); };
+            }
+        }
+    }
+
+    function closeClosedModal() {
+        document.getElementById('closed-modal-overlay').style.display = 'none';
+    }
+
+    // Injetar Acréscimos nas abas de Pastéis
+    document.addEventListener("DOMContentLoaded", function() {
+        checkOperatingStatus(); // Verifica dia da semana
+
+        const template = document.getElementById("acrescimos-template");
+        if (!template) return;
+        
+        // Lista de abas onde os acréscimos devem aparecer
+        const pastelTabs = ['salame', 'carne', 'frango', 'calabresa', 'palmito', 'especiais', 'cupim', 'costela', 'pernil', 'atum', 'carne-seca'];
+        const content = template.innerHTML;
+        
+        pastelTabs.forEach(tabId => {
+            const tab = document.getElementById(tabId);
+            if (tab) {
+                const section = document.createElement('div');
+                section.className = 'acrescimos-section';
+                // Estilo para separar visualmente
+                section.style.marginTop = '40px';
+                section.style.borderTop = '2px dashed var(--primary-red)';
+                section.style.paddingTop = '20px';
+                section.innerHTML = content;
+                tab.appendChild(section);
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

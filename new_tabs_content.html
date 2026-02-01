@@ -1,0 +1,230 @@
+<!-- TABS_START -->
+        <button class="tab-btn" onclick="openTab(event, 'doces-classicos')">Doces Clássicos</button>
+        <button class="tab-btn" onclick="openTab(event, 'doces-especiais')">Doces Especiais</button>
+
+<!-- TABS_END -->
+
+<!-- HTML_START -->
+    <!-- Doces Clássicos -->
+    <div id="doces-classicos" class="tab-content">
+        <h2 class="categoria">Pastéis Doces (Clássicos)</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Deliciosas opções de Doces Clássicos!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Banana / Doce de Leite / Mussarela</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Banana / Doce de Leite / Mussarela (M)', 16.00)" data-name="Banana / Doce de Leite / Mussarela (M)">MÉDIO <span class="price">R$ 16,00</span></button>
+                <button class="btn-add" onclick="addItem('Banana / Doce de Leite / Mussarela (G)', 23.00)" data-name="Banana / Doce de Leite / Mussarela (G)">GRANDE <span class="price">R$ 23,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Mesclado</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Mesclado (M)', 16.50)" data-name="Mesclado (M)">MÉDIO <span class="price">R$ 16,50</span></button>
+                <button class="btn-add" onclick="addItem('Mesclado (G)', 24.50)" data-name="Mesclado (G)">GRANDE <span class="price">R$ 24,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Chocolate com Confete</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Chocolate com Confete (M)', 18.50)" data-name="Chocolate com Confete (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Chocolate com Confete (G)', 27.50)" data-name="Chocolate com Confete (G)">GRANDE <span class="price">R$ 27,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Charge</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Charge (M)', 16.50)" data-name="Charge (M)">MÉDIO <span class="price">R$ 16,50</span></button>
+                <button class="btn-add" onclick="addItem('Charge (G)', 25.00)" data-name="Charge (G)">GRANDE <span class="price">R$ 25,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Sonho de Valsa Chocolate ao Leite</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate ao Leite (M)', 18.50)" data-name="Sonho de Valsa Chocolate ao Leite (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate ao Leite (G)', 28.00)" data-name="Sonho de Valsa Chocolate ao Leite (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Sonho de Valsa Chocolate Branco</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate Branco (M)', 17.50)" data-name="Sonho de Valsa Chocolate Branco (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate Branco (G)', 26.50)" data-name="Sonho de Valsa Chocolate Branco (G)">GRANDE <span class="price">R$ 26,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Sonho de Valsa Chocolate Mesclado</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate Mesclado (M)', 18.00)" data-name="Sonho de Valsa Chocolate Mesclado (M)">MÉDIO <span class="price">R$ 18,00</span></button>
+                <button class="btn-add" onclick="addItem('Sonho de Valsa Chocolate Mesclado (G)', 27.50)" data-name="Sonho de Valsa Chocolate Mesclado (G)">GRANDE <span class="price">R$ 27,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Ouro Branco Chocolate ao Leite</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate ao Leite (M)', 18.50)" data-name="Ouro Branco Chocolate ao Leite (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate ao Leite (G)', 28.00)" data-name="Ouro Branco Chocolate ao Leite (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Ouro Branco Chocolate Branco</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate Branco (M)', 17.50)" data-name="Ouro Branco Chocolate Branco (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate Branco (G)', 26.50)" data-name="Ouro Branco Chocolate Branco (G)">GRANDE <span class="price">R$ 26,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Ouro Branco Chocolate Mesclado</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate Mesclado (M)', 18.50)" data-name="Ouro Branco Chocolate Mesclado (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Ouro Branco Chocolate Mesclado (G)', 27.50)" data-name="Ouro Branco Chocolate Mesclado (G)">GRANDE <span class="price">R$ 27,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Prestígio (Choc. ao Leite / Flocos de Coco)</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Prestígio (Choc. ao Leite / Flocos de Coco) (M)', 18.50)" data-name="Prestígio (Choc. ao Leite / Flocos de Coco) (M)">MÉDIO <span class="price">R$ 18,50</span></button>
+                <button class="btn-add" onclick="addItem('Prestígio (Choc. ao Leite / Flocos de Coco) (G)', 28.00)" data-name="Prestígio (Choc. ao Leite / Flocos de Coco) (G)">GRANDE <span class="price">R$ 28,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Prestígio (Choc. Branco / Flocos de Coco)</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Prestígio (Choc. Branco / Flocos de Coco) (M)', 17.50)" data-name="Prestígio (Choc. Branco / Flocos de Coco) (M)">MÉDIO <span class="price">R$ 17,50</span></button>
+                <button class="btn-add" onclick="addItem('Prestígio (Choc. Branco / Flocos de Coco) (G)', 26.50)" data-name="Prestígio (Choc. Branco / Flocos de Coco) (G)">GRANDE <span class="price">R$ 26,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Floresta Negra (Flocos de Coco e Cerejas)</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Floresta Negra (Flocos de Coco e Cerejas) (M)', 19.00)" data-name="Floresta Negra (Flocos de Coco e Cerejas) (M)">MÉDIO <span class="price">R$ 19,00</span></button>
+                <button class="btn-add" onclick="addItem('Floresta Negra (Flocos de Coco e Cerejas) (G)', 28.50)" data-name="Floresta Negra (Flocos de Coco e Cerejas) (G)">GRANDE <span class="price">R$ 28,50</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doces Especiais -->
+    <div id="doces-especiais" class="tab-content">
+        <h2 class="categoria">Pastéis Doces (Morango e Especiais)</h2>
+        <p style="text-align:center; font-style:italic; color:#666; margin-bottom:20px;">Deliciosas opções de Doces Especiais!</p>
+
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original com Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original com Morango (M)', 25.50)" data-name="Leite Ninho Original com Morango (M)">MÉDIO <span class="price">R$ 25,50</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original com Morango (G)', 37.00)" data-name="Leite Ninho Original com Morango (G)">GRANDE <span class="price">R$ 37,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho com Nutella e Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho com Nutella e Morango (M)', 27.50)" data-name="Leite Ninho com Nutella e Morango (M)">MÉDIO <span class="price">R$ 27,50</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho com Nutella e Morango (G)', 41.50)" data-name="Leite Ninho com Nutella e Morango (G)">GRANDE <span class="price">R$ 41,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Nutella com Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Nutella com Morango (M)', 27.00)" data-name="Nutella com Morango (M)">MÉDIO <span class="price">R$ 27,00</span></button>
+                <button class="btn-add" onclick="addItem('Nutella com Morango (G)', 38.50)" data-name="Nutella com Morango (G)">GRANDE <span class="price">R$ 38,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Chocolate ao Leite com Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Chocolate ao Leite com Morango (M)', 21.50)" data-name="Chocolate ao Leite com Morango (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Chocolate ao Leite com Morango (G)', 32.50)" data-name="Chocolate ao Leite com Morango (G)">GRANDE <span class="price">R$ 32,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Chocolate Branco com Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Chocolate Branco com Morango (M)', 20.00)" data-name="Chocolate Branco com Morango (M)">MÉDIO <span class="price">R$ 20,00</span></button>
+                <button class="btn-add" onclick="addItem('Chocolate Branco com Morango (G)', 30.00)" data-name="Chocolate Branco com Morango (G)">GRANDE <span class="price">R$ 30,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Mesclado com Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Mesclado com Morango (M)', 20.50)" data-name="Mesclado com Morango (M)">MÉDIO <span class="price">R$ 20,50</span></button>
+                <button class="btn-add" onclick="addItem('Mesclado com Morango (G)', 29.00)" data-name="Mesclado com Morango (G)">GRANDE <span class="price">R$ 29,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Chocolate com Confete e Morango</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Chocolate com Confete e Morango (M)', 22.50)" data-name="Chocolate com Confete e Morango (M)">MÉDIO <span class="price">R$ 22,50</span></button>
+                <button class="btn-add" onclick="addItem('Chocolate com Confete e Morango (G)', 32.00)" data-name="Chocolate com Confete e Morango (G)">GRANDE <span class="price">R$ 32,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original (M)', 21.50)" data-name="Leite Ninho Original (M)">MÉDIO <span class="price">R$ 21,50</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original (G)', 32.50)" data-name="Leite Ninho Original (G)">GRANDE <span class="price">R$ 32,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Nutella Original</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Nutella Original (M)', 23.50)" data-name="Nutella Original (M)">MÉDIO <span class="price">R$ 23,50</span></button>
+                <button class="btn-add" onclick="addItem('Nutella Original (G)', 34.50)" data-name="Nutella Original (G)">GRANDE <span class="price">R$ 34,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho com Nutella</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho com Nutella (M)', 24.00)" data-name="Leite Ninho com Nutella (M)">MÉDIO <span class="price">R$ 24,00</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho com Nutella (G)', 35.50)" data-name="Leite Ninho com Nutella (G)">GRANDE <span class="price">R$ 35,50</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original + Kinder Bueno White</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Kinder Bueno White (M)', 29.00)" data-name="Leite Ninho Original + Kinder Bueno White (M)">MÉDIO <span class="price">R$ 29,00</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Kinder Bueno White (G)', 43.00)" data-name="Leite Ninho Original + Kinder Bueno White (G)">GRANDE <span class="price">R$ 43,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original + Nutella + Kinder Bueno White</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Nutella + Kinder Bueno White (M)', 31.00)" data-name="Leite Ninho Original + Nutella + Kinder Bueno White (M)">MÉDIO <span class="price">R$ 31,00</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Nutella + Kinder Bueno White (G)', 45.00)" data-name="Leite Ninho Original + Nutella + Kinder Bueno White (G)">GRANDE <span class="price">R$ 45,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Nutella + Kinder Bueno White</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Nutella + Kinder Bueno White (M)', 28.00)" data-name="Nutella + Kinder Bueno White (M)">MÉDIO <span class="price">R$ 28,00</span></button>
+                <button class="btn-add" onclick="addItem('Nutella + Kinder Bueno White (G)', 41.00)" data-name="Nutella + Kinder Bueno White (G)">GRANDE <span class="price">R$ 41,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original + Ferrero Rocher</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Ferrero Rocher (M)', 31.00)" data-name="Leite Ninho Original + Ferrero Rocher (M)">MÉDIO <span class="price">R$ 31,00</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Ferrero Rocher (G)', 45.00)" data-name="Leite Ninho Original + Ferrero Rocher (G)">GRANDE <span class="price">R$ 45,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Leite Ninho Original + Nutella + Ferrero Rocher</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Nutella + Ferrero Rocher (M)', 33.00)" data-name="Leite Ninho Original + Nutella + Ferrero Rocher (M)">MÉDIO <span class="price">R$ 33,00</span></button>
+                <button class="btn-add" onclick="addItem('Leite Ninho Original + Nutella + Ferrero Rocher (G)', 48.00)" data-name="Leite Ninho Original + Nutella + Ferrero Rocher (G)">GRANDE <span class="price">R$ 48,00</span></button>
+            </div>
+        </div>
+        <div class="item">
+            <div class="item-info"><h3>Nutella + Ferrero Rocher</h3></div>
+            <div class="botoes-precos">
+                <button class="btn-add" onclick="addItem('Nutella + Ferrero Rocher (M)', 30.00)" data-name="Nutella + Ferrero Rocher (M)">MÉDIO <span class="price">R$ 30,00</span></button>
+                <button class="btn-add" onclick="addItem('Nutella + Ferrero Rocher (G)', 43.00)" data-name="Nutella + Ferrero Rocher (G)">GRANDE <span class="price">R$ 43,00</span></button>
+            </div>
+        </div>
+    </div>
+
+
+<!-- HTML_END -->
+
+<!-- IDS_START -->
+['doces-classicos', 'doces-especiais']
+<!-- IDS_END -->
